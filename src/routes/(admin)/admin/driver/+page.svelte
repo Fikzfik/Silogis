@@ -266,15 +266,31 @@
               <td class="text-bold">{driver.nama}</td>
               <td>{driver.nama_bank} - <span class="font-mono">{driver.no_rekening}</span></td>
               <td>
-                <div style="display: flex; flex-direction: column; gap: 4px;">
-                  {#each driver.kendaraan_list as vk}
-                    <div style="font-size: 0.8125rem;">
-                      <span class="badge-sim" style="padding: 1px 4px; font-size: 0.7rem; margin-right: 4px;">{vk.kategori}</span>
-                      {vk.kendaraan}
+                <div class="vehicles-cell">
+                  {#if driver.kendaraan_list.length > 0}
+                    <!-- Show the first vehicle as a tag -->
+                    <div class="vehicle-tag">
+                      <span class="tag-category">{driver.kendaraan_list[0].kategori}</span>
+                      <span class="tag-value" title={driver.kendaraan_list[0].kendaraan}>{driver.kendaraan_list[0].kendaraan}</span>
                     </div>
+                    
+                    <!-- Show +X more if there are multiple -->
+                    {#if driver.kendaraan_list.length > 1}
+                      <div class="more-vehicles-tooltip">
+                        <span class="more-badge">+{driver.kendaraan_list.length - 1} lainnya</span>
+                        <div class="tooltip-content">
+                          {#each driver.kendaraan_list.slice(1) as vk}
+                            <div class="tooltip-item">
+                              <span class="tooltip-cat">{vk.kategori}</span>
+                              <span class="tooltip-val">{vk.kendaraan}</span>
+                            </div>
+                          {/each}
+                        </div>
+                      </div>
+                    {/if}
                   {:else}
                     <span style="color: var(--text-muted); font-size: 0.8125rem;">Belum ada kendaraan</span>
-                  {/each}
+                  {/if}
                 </div>
               </td>
               <td>
@@ -819,6 +835,137 @@
       transform: translateY(0);
       opacity: 1;
     }
+  }
+
+  /* Vehicles Cell & Tooltips Styling */
+  .vehicles-cell {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 320px;
+  }
+
+  .vehicle-tag {
+    display: inline-flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.775rem;
+    color: #334155;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .tag-category {
+    font-weight: 750;
+    color: #0284c7;
+    margin-right: 6px;
+    background: rgba(2, 132, 199, 0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .tag-value {
+    color: #475569;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .more-vehicles-tooltip {
+    position: relative;
+    display: inline-block;
+  }
+
+  .more-badge {
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 0.725rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .more-badge:hover {
+    background: #bae6fd;
+    color: #025a87;
+  }
+
+  .tooltip-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background-color: #0f172a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    z-index: 150;
+    width: max-content;
+    max-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .tooltip-content::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #0f172a transparent transparent transparent;
+  }
+
+  .more-vehicles-tooltip:hover .tooltip-content {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .tooltip-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.725rem;
+    color: #cbd5e1;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 6px;
+  }
+
+  .tooltip-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .tooltip-cat {
+    font-weight: 700;
+    color: #38bdf8;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    background: rgba(56, 189, 248, 0.15);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  .tooltip-val {
+    color: #e2e8f0;
   }
 
   @media (max-width: 800px) {
