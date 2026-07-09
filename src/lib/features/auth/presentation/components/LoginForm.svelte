@@ -13,6 +13,55 @@
   let passwordError = $state("");
   let submitError = $state("");
 
+  import { onMount } from "svelte";
+
+  let captchaUrl = $state("");
+  let captchaSessionId = $state("");
+  let captchaInput = $state("");
+  let captchaLoading = $state(false);
+  let captchaError = $state("");
+  let captchaInputError = $state("");
+
+  async function fetchCaptcha() {
+    captchaLoading = true;
+    captchaError = "";
+    captchaInputError = "";
+    try {
+      const res = await fetch("http://127.0.0.1:3000/v1/generate-captcha");
+      if (res.ok) {
+        const body = await res.json();
+        if (body && body.data) {
+          if (body.data.url.includes("upstream.example.com") || body.data.url.includes("example.com")) {
+            // Upstream URL is dummy, load a high-quality visual placeholder for mockup
+            captchaUrl = "https://placehold.co/180x42/e2e8f0/0f172a?text=UNAIR+99";
+          } else {
+            captchaUrl = body.data.url;
+          }
+          captchaSessionId = body.data.session_id;
+        } else {
+          captchaError = "Format response salah";
+        }
+      } else {
+        const body = await res.json();
+        captchaError = body.errors || `Error ${res.status}`;
+        // Fallback placeholder for visual display since upstream returns error
+        captchaUrl = "https://placehold.co/180x42/fee2e2/991b1b?text=UNAIR+99";
+        captchaSessionId = "error-fallback";
+      }
+    } catch (e: any) {
+      captchaError = "Gagal menghubungi backend API";
+      // Fallback placeholder for visual testing when backend is offline
+      captchaUrl = "https://placehold.co/180x42/e2e8f0/0f172a?text=UNAIR+99";
+      captchaSessionId = "mock-session-id";
+    } finally {
+      captchaLoading = false;
+    }
+  }
+
+  onMount(() => {
+    fetchCaptcha();
+  });
+
   async function handleSubmit(event: Event) {
     event.preventDefault();
     
@@ -28,6 +77,10 @@
     }
     if (!password) {
       passwordError = "Password wajib diisi";
+      return;
+    }
+    if (!captchaInput) {
+      captchaInputError = "Captcha wajib diisi";
       return;
     }
 
@@ -137,6 +190,49 @@
       </div>
       {#if passwordError}
         <span class="error-msg">{passwordError}</span>
+      {/if}
+    </div>
+
+    <!-- CAPTCHA FIELD -->
+    <div class="form-group">
+      <label for="captcha" class="form-label">Verifikasi Captcha</label>
+      <div class="captcha-wrapper" style="display: flex; gap: 12px; align-items: center; margin-bottom: 8px;">
+        <div class="captcha-img-box" style="flex: 1; height: 42px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #ffffff; position: relative;">
+          {#if captchaLoading}
+            <div class="spinner-sm"></div>
+          {:else if captchaUrl}
+            <img src={captchaUrl} alt="Captcha" style="width: 100%; height: 100%; object-fit: contain;" />
+          {:else}
+            <span style="font-size: 0.75rem; color: #64748b;">No Captcha</span>
+          {/if}
+        </div>
+        <button type="button" class="btn-refresh" onclick={fetchCaptcha} style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; cursor: pointer; color: #475569;" title="Refresh Captcha">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+        </button>
+      </div>
+      {#if captchaError}
+        <span style="font-size: 0.75rem; color: #b91c1c; margin-bottom: 6px; display: block;">* {captchaError}</span>
+      {/if}
+      <div class="input-container" class:has-error={!!captchaInputError}>
+        <span class="input-icon">
+          <!-- Shield Check Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 11 11 13 15 9"/>
+          </svg>
+        </span>
+        <input
+          id="captcha"
+          type="text"
+          placeholder="Ketik kode captcha diatas"
+          bind:value={captchaInput}
+          class="form-input-field"
+        />
+      </div>
+      {#if captchaInputError}
+        <span class="error-msg">{captchaInputError}</span>
       {/if}
     </div>
 
@@ -442,6 +538,20 @@
     border-top: 2px solid #ffffff;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
+  }
+
+  .spinner-sm {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0, 75, 135, 0.2);
+    border-top: 2px solid #004b87;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .btn-refresh:hover {
+    background-color: #f1f5f9 !important;
+    color: #1e293b !important;
   }
 
   @keyframes spin {
