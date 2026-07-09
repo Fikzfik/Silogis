@@ -374,14 +374,12 @@
               <button class="remove-photo-badge" onclick={(e) => { e.stopPropagation(); newDriver.photo_driver = ''; }} type="button">×</button>
             {:else}
               <div class="uploader-placeholder">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#004b87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 16l-4-4-4 4"/>
-                  <line x1="12" y1="12" x2="12" y2="21"/>
-                  <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-                  <polyline points="16 16 12 12 8 16"/>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004b87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
                 </svg>
-                <span class="placeholder-text">Klik untuk **mengunggah foto**</span>
-                <span class="placeholder-sub">Maksimal 2 MB (JPG, PNG)</span>
+                <span class="placeholder-text">Pilih Foto</span>
+                <span class="placeholder-sub">Maks 2 MB</span>
               </div>
             {/if}
           </div>
@@ -482,14 +480,12 @@
               <button class="remove-photo-badge" onclick={(e) => { e.stopPropagation(); selectedDriver.photo_driver = ''; }} type="button">×</button>
             {:else}
               <div class="uploader-placeholder">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#004b87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 16l-4-4-4 4"/>
-                  <line x1="12" y1="12" x2="12" y2="21"/>
-                  <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-                  <polyline points="16 16 12 12 8 16"/>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004b87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
                 </svg>
-                <span class="placeholder-text">Klik untuk **mengunggah foto**</span>
-                <span class="placeholder-sub">Maksimal 2 MB (JPG, PNG)</span>
+                <span class="placeholder-text">Pilih Foto</span>
+                <span class="placeholder-sub">Maks 2 MB</span>
               </div>
             {/if}
           </div>
@@ -982,8 +978,8 @@
 
   .main-photo-uploader {
     position: relative;
-    width: 100%;
-    height: 140px; /* slightly shorter than kendaraan to fit driver forms */
+    width: 140px;
+    height: 140px;
     border-radius: 12px;
     border: 2px dashed #cbd5e1;
     background: #ffffff;
