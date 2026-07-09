@@ -19,6 +19,10 @@
 
   <!-- Right Side: Login Form -->
   <div class="form-panel">
+    <!-- Ambient Glow Blobs -->
+    <div class="glow-blob glow-blue"></div>
+    <div class="glow-blob glow-amber"></div>
+
     <div class="form-wrapper">
       <LoginForm />
     </div>
@@ -27,7 +31,7 @@
 
 <style>
   :global(body) {
-    background-color: #f7fafc;
+    background-color: #f8fafc;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -68,7 +72,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(180deg, rgba(30, 90, 150, 0.4) 0%, rgba(20, 60, 110, 0.75) 100%);
+    background: linear-gradient(180deg, rgba(30, 90, 150, 0.4) 0%, rgba(20, 60, 110, 0.8) 100%);
     z-index: 2;
   }
 
@@ -97,22 +101,50 @@
     opacity: 0.9;
   }
 
-  /* Right Form Panel */
+  /* Right Form Panel with Ambient Glow */
   .form-panel {
+    position: relative;
     width: 50%;
     height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #f7fafc;
-    overflow-y: auto;
+    background-color: #f8fafc;
+    overflow: hidden;
     padding: 40px;
     box-sizing: border-box;
   }
 
+  .glow-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  .glow-blue {
+    top: -10%;
+    right: -10%;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 70%);
+  }
+
+  .glow-amber {
+    bottom: -10%;
+    left: -10%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0) 70%);
+  }
+
   .form-wrapper {
+    position: relative;
+    z-index: 10;
     width: 100%;
-    max-width: 400px;
+    max-width: 380px; /* Reduced from 400px to make it even more compact */
   }
 
   @media (max-width: 900px) {
@@ -121,7 +153,10 @@
     }
     .form-panel {
       width: 100%;
-      padding: 20px;
+      padding: 24px;
+    }
+    .form-wrapper {
+      max-width: 360px;
     }
   }
 </style>
