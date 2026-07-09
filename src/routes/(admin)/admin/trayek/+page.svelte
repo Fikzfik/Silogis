@@ -146,25 +146,18 @@
   </div>
 
   <div class="card">
-    <div class="table-wrapper" style="overflow-x: auto;">
-      <table style="min-width: 1600px;">
+    <div class="table-wrapper">
+      <table>
         <thead>
           <tr>
-            <th>No</th>
+            <th style="width: 50px;">No</th>
             <th>Jurusan</th>
             <th>Tarif BBM</th>
-            <th style="width: 250px;">Kota Tujuan</th>
-            <th>Tarif Harga Mobil</th>
-            <th>Tarif Lembur Mobil</th>
-            <th>Tarif Harga Bus Kecil/Medium</th>
-            <th>Tarif Lembur Bus Kecil/Medium</th>
-            <th>Tarif Harga Bus Besar</th>
-            <th>Tarif Lembur Bus Besar</th>
-            <th>Tarif Harga Kernet Bus Kecil/Medium</th>
-            <th>Tarif Lembur Kernet Bus Kecil/Medium</th>
-            <th>Tarif Harga Kernet Bus Besar</th>
-            <th>Tarif Lembur Kernet Bus Besar</th>
-            <th>Aksi</th>
+            <th>Kota Tujuan</th>
+            <th>Tarif Mobil</th>
+            <th>Tarif Bus Kecil & Kernet</th>
+            <th>Tarif Bus Besar & Kernet</th>
+            <th style="width: 90px;">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -173,17 +166,80 @@
               <td>{index + 1}</td>
               <td class="text-bold">{route.jurusan}</td>
               <td>Rp {route.harga}</td>
-              <td style="max-width: 250px; white-space: normal; line-height: 1.4;">{route.kota_tujuan}</td>
-              <td>{route.harga_mobil ? `Rp ${Number(route.harga_mobil).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.lembur_mobil ? `Rp ${Number(route.lembur_mobil).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.harga_bus_kecil ? `Rp ${Number(route.harga_bus_kecil).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.lembur_bus_kecil ? `Rp ${Number(route.lembur_bus_kecil).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.harga_bus_besar ? `Rp ${Number(route.harga_bus_besar).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.lembur_bus_besar ? `Rp ${Number(route.lembur_bus_besar).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.kernet_bus_kecil ? `Rp ${Number(route.kernet_bus_kecil).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.kernet_bus_kecil_lembur ? `Rp ${Number(route.kernet_bus_kecil_lembur).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.kernet_bus_besar ? `Rp ${Number(route.kernet_bus_besar).toLocaleString('id-ID')}` : '-'}</td>
-              <td>{route.kernet_bus_besar_lembur ? `Rp ${Number(route.kernet_bus_besar_lembur).toLocaleString('id-ID')}` : '-'}</td>
+              <td style="max-width: 220px; white-space: normal; line-height: 1.4; color: var(--text-secondary); font-size: 0.8125rem;">{route.kota_tujuan}</td>
+              
+              <!-- Mobil -->
+              <td>
+                <div class="rate-group-cell">
+                  <div class="rate-subgroup">
+                    <div class="rate-value-row">
+                      <span class="rate-label">Sewa:</span>
+                      <span class="val-sewa">{route.harga_mobil ? `Rp ${Number(route.harga_mobil).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Lembur:</span>
+                      <span class="val-lembur">{route.lembur_mobil ? `Rp ${Number(route.lembur_mobil).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Bus Kecil & Kernet -->
+              <td>
+                <div class="rate-group-cell">
+                  <div class="rate-subgroup">
+                    <div class="rate-title-label">Sopir Bus Kecil</div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Sewa:</span>
+                      <span class="val-sewa">{route.harga_bus_kecil ? `Rp ${Number(route.harga_bus_kecil).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Lembur:</span>
+                      <span class="val-lembur">{route.lembur_bus_kecil ? `Rp ${Number(route.lembur_bus_kecil).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                  </div>
+                  <div class="rate-subgroup kernet-sub">
+                    <div class="rate-title-label kernet-label">Kernet Bus Kecil</div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Sewa:</span>
+                      <span class="val-sewa">{route.kernet_bus_kecil ? `Rp ${Number(route.kernet_bus_kecil).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Lembur:</span>
+                      <span class="val-lembur">{route.kernet_bus_kecil_lembur ? `Rp ${Number(route.kernet_bus_kecil_lembur).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Bus Besar & Kernet -->
+              <td>
+                <div class="rate-group-cell">
+                  <div class="rate-subgroup">
+                    <div class="rate-title-label">Sopir Bus Besar</div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Sewa:</span>
+                      <span class="val-sewa">{route.harga_bus_besar ? `Rp ${Number(route.harga_bus_besar).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Lembur:</span>
+                      <span class="val-lembur">{route.lembur_bus_besar ? `Rp ${Number(route.lembur_bus_besar).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                  </div>
+                  <div class="rate-subgroup kernet-sub">
+                    <div class="rate-title-label kernet-label">Kernet Bus Besar</div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Sewa:</span>
+                      <span class="val-sewa">{route.kernet_bus_besar ? `Rp ${Number(route.kernet_bus_besar).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                    <div class="rate-value-row">
+                      <span class="rate-label">Lembur:</span>
+                      <span class="val-lembur">{route.kernet_bus_besar_lembur ? `Rp ${Number(route.kernet_bus_besar_lembur).toLocaleString('id-ID')}` : '-'}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
               <td>
                 <div class="action-buttons">
                   <button class="btn-icon edit-action" onclick={() => openEditPanel(route)} title="Edit">
@@ -712,6 +768,71 @@
     margin-top: 24px;
     border-top: 1px solid var(--border-color);
     padding-top: 16px;
+  }
+
+  /* Combined rates layout for trayek table */
+  .rate-group-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 160px;
+    box-sizing: border-box;
+  }
+
+  .rate-subgroup {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rate-subgroup.kernet-sub {
+    background: #f0fdf4;
+    border-color: #dcfce7;
+    margin-top: 2px;
+  }
+
+  .rate-title-label {
+    font-size: 0.625rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 2px;
+  }
+
+  .rate-title-label.kernet-label {
+    color: #166534;
+    border-bottom-color: #e8f5e9;
+  }
+
+  .rate-value-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rate-label {
+    font-size: 0.6875rem;
+    color: #64748b;
+  }
+
+  .val-sewa {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .val-lembur {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
   }
 
   @media (max-width: 800px) {
