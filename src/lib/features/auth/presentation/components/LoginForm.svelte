@@ -101,8 +101,12 @@
   <!-- LOGO SECTION -->
   <div class="logo-box">
     <img src="/logo_unair.png" alt="Logo Universitas Airlangga" class="logo-img" />
-    <div class="logo-text">SSO UNIVERSITAS AIRLANGGA</div>
+    <div class="logo-text">SILOGIS</div>
   </div>
+
+  <!-- TITLE & SUBTITLE -->
+  <h2 class="welcome-title">Welcome To Silogis Unair</h2>
+  <p class="welcome-subtitle">Sign in to your account</p>
 
   <!-- ERROR ALERT -->
   {#if submitError || nipnikError || passwordError || captchaInputError || captchaError}
@@ -213,10 +217,31 @@
   }
 
   .logo-text {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #0b2240;
-    letter-spacing: 0.08em;
+    font-family: 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #004b87;
+    letter-spacing: 0.12em;
+    margin-top: -6px;
+    text-align: center;
+    line-height: 1;
+  }
+
+  /* Titles */
+  .welcome-title {
+    font-family: var(--font-heading), sans-serif;
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 6px 0;
+    text-align: center;
+  }
+
+  .welcome-subtitle {
+    font-family: var(--font-body), sans-serif;
+    font-size: 0.95rem;
+    color: #64748b;
+    margin: 0 0 32px 0;
     text-align: center;
   }
 
