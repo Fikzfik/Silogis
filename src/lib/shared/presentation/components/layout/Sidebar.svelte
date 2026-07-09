@@ -415,9 +415,18 @@
   }
 
   .nav-item.active {
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    background: linear-gradient(90deg, rgba(0, 75, 135, 0.08) 0%, rgba(0, 75, 135, 0.02) 100%);
+    color: #004b87;
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 #004b87;
+    border-radius: 8px;
+  }
+
+  .nav-item.active .nav-icon {
+    background: #004b87 !important;
+    color: #ffffff !important;
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0, 75, 135, 0.2);
   }
 
   .nav-icon {
@@ -531,9 +540,11 @@
   }
 
   .sub-nav-item.active {
-    background: #ffffff;
+    background: rgba(0, 75, 135, 0.05);
     color: #004b87;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    font-weight: 700;
+    box-shadow: inset 2.5px 0 0 #004b87;
+    border-radius: 6px;
   }
 
   .sub-nav-dot {
