@@ -28,7 +28,7 @@
       tanggal_kembali: returnDate,
       penumpang: passengers,
       trayek_id: trayek?.id,
-      trayek_nama: trayek?.nama,
+      trayek_nama: trayek?.jurusan,
       status: 'pending',
       created_at: new Date().toISOString().split('T')[0]
     };
@@ -79,7 +79,7 @@
           <select class="form-select" id="trayek" bind:value={selectedTrayekId} required>
             <option value="">-- Pilih Trayek --</option>
             {#each mockTrayek as t}
-              <option value={t.id}>{t.nama} ({t.jarak_km} KM)</option>
+              <option value={t.id}>{t.jurusan} ({t.kota_tujuan})</option>
             {/each}
           </select>
         </div>

@@ -21,7 +21,6 @@
     tahun: new Date().getFullYear(),
     no_mesin: '',
     no_rangka: '',
-    status: 'tersedia',
     foto_utama: '',
     foto_pendukung1: '',
     foto_pendukung2: ''
@@ -43,7 +42,6 @@
     tahun: new Date().getFullYear(),
     no_mesin: '',
     no_rangka: '',
-    status: 'tersedia',
     foto_utama: '',
     foto_pendukung1: '',
     foto_pendukung2: ''
@@ -221,7 +219,6 @@
       tahun: new Date().getFullYear(),
       no_mesin: '',
       no_rangka: '',
-      status: 'tersedia',
       foto_utama: '',
       foto_pendukung1: '',
       foto_pendukung2: ''
@@ -289,7 +286,6 @@
             <th>Kapasitas</th>
             <th>Tarif Unair</th>
             <th>Tarif Non-Unair</th>
-            <th>Status</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -303,11 +299,6 @@
               <td>{vehicle.kapasitas} Kursi</td>
               <td class="text-bold">Rp {vehicle.harga_unair.toLocaleString('id-ID')}</td>
               <td class="text-bold text-muted">Rp {vehicle.harga_non_unair.toLocaleString('id-ID')}</td>
-              <td>
-                <Badge variant={vehicle.status === 'tersedia' ? 'success' : vehicle.status === 'digunakan' ? 'info' : 'danger'}>
-                  {vehicle.status}
-                </Badge>
-              </td>
               <td>
                 <div class="action-buttons">
                   <button class="btn-icon" onclick={() => openEditPanel(vehicle)} title="Edit">

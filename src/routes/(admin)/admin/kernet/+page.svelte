@@ -3,24 +3,44 @@
 
   interface Kernet {
     id: string;
-    nik: string;
-    nama: string;
-    telepon: string;
-    status: 'tersedia' | 'bertugas';
+    nama_kernet: string;
+    photo?: string;
+    nama_bank: string;
+    no_rekening: string;
   }
 
   let kernets: Kernet[] = $state([
-    { id: 'k1', nik: '3578012204960001', nama: 'Andi Wijaya', telepon: '081234567888', status: 'tersedia' },
-    { id: 'k2', nik: '3578051108920002', nama: 'Slamet Riyadi', telepon: '082134567889', status: 'bertugas' },
-    { id: 'k3', nik: '3578123011950003', nama: 'Roni Setiawan', telepon: '087734567880', status: 'tersedia' }
+    { 
+      id: 'k1', 
+      nama_kernet: 'Agung susilo', 
+      photo: '/static/logo_unair.png', 
+      nama_bank: 'Bank Mandiri', 
+      no_rekening: '13231564634564' 
+    },
+    { 
+      id: 'k2', 
+      nama_kernet: 'Slamet Riyadi', 
+      photo: '', 
+      nama_bank: 'Bank BRI', 
+      no_rekening: '9876543210' 
+    }
   ]);
 
-  let isModalOpen = $state(false);
+  let activePanel: 'list' | 'add' | 'edit' = $state('list');
+
   let newKernet = $state({
-    nik: '',
-    nama: '',
-    telepon: '',
-    status: 'tersedia'
+    nama_kernet: '',
+    photo: '',
+    nama_bank: '',
+    no_rekening: ''
+  });
+
+  let selectedKernet: Kernet = $state({
+    id: '',
+    nama_kernet: '',
+    photo: '',
+    nama_bank: '',
+    no_rekening: ''
   });
 
   // Toast notification state
@@ -66,18 +86,52 @@
     });
   }
 
+  function triggerFileInput(target: 'new' | 'edit') {
+    const inputId = `file-photo-${target}`;
+    const input = document.getElementById(inputId) as HTMLInputElement;
+    if (input) input.click();
+  }
+
+  function handleFileChange(e: Event, target: 'new' | 'edit') {
+    const input = e.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result as string;
+        if (target === 'new') {
+          newKernet.photo = result;
+        } else {
+          selectedKernet.photo = result;
+        }
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
   function handleAdd(e: Event) {
     e.preventDefault();
     const id = `k${kernets.length + 1}`;
     kernets = [...kernets, { id, ...newKernet } as Kernet];
-    isModalOpen = false;
+    activePanel = 'list';
     newKernet = {
-      nik: '',
-      nama: '',
-      telepon: '',
-      status: 'tersedia'
+      nama_kernet: '',
+      photo: '',
+      nama_bank: '',
+      no_rekening: ''
     };
     showToast("Kernet baru berhasil ditambahkan!");
+  }
+
+  function openEditPanel(kernet: Kernet) {
+    selectedKernet = { ...kernet };
+    activePanel = 'edit';
+  }
+
+  function handleEdit(e: Event) {
+    e.preventDefault();
+    kernets = kernets.map(k => k.id === selectedKernet.id ? selectedKernet : k);
+    activePanel = 'list';
+    showToast("Perubahan kernet berhasil disimpan!");
   }
 
   async function handleDelete(id: string) {
@@ -88,6 +142,9 @@
     if (agreed) {
       kernets = kernets.filter(k => k.id !== id);
       showToast("Kernet berhasil dihapus!");
+      if (activePanel === 'edit') {
+        activePanel = 'list';
+      }
     }
   }
 </script>
@@ -96,9 +153,9 @@
   <div class="page-header-row">
     <div class="page-header">
       <h1>Master Data Kernet (Asisten Pengemudi)</h1>
-      <p>Kelola data asisten pengemudi, status penugasan operasional lapangan, dan informasi kontak.</p>
+      <p>Kelola data asisten pengemudi, nomor rekening, dan foto identitas armada.</p>
     </div>
-    <button class="btn btn-primary" onclick={() => isModalOpen = true}>
+    <button class="btn btn-primary" onclick={() => activePanel = 'add'}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
@@ -111,26 +168,36 @@
       <table>
         <thead>
           <tr>
-            <th>NIK</th>
+            <th>Foto</th>
             <th>Nama Lengkap</th>
-            <th>No. Telepon</th>
-            <th>Status</th>
+            <th>Bank & Nomor Rekening</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {#each kernets as kernet}
             <tr>
-              <td class="font-mono text-bold">{kernet.nik}</td>
-              <td class="text-bold">{kernet.nama}</td>
-              <td>{kernet.telepon}</td>
               <td>
-                <Badge variant={kernet.status === 'tersedia' ? 'success' : 'info'}>
-                  {kernet.status}
-                </Badge>
+                <div class="avatar-cell">
+                  {#if kernet.photo}
+                    <img src={kernet.photo} alt="Kernet" class="table-avatar-img" />
+                  {:else}
+                    <div class="table-avatar-placeholder">
+                      {kernet.nama_kernet.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase()}
+                    </div>
+                  {/if}
+                </div>
               </td>
+              <td class="text-bold">{kernet.nama_kernet}</td>
+              <td>{kernet.nama_bank} - <span class="font-mono">{kernet.no_rekening}</span></td>
               <td>
                 <div class="action-buttons">
+                  <button class="btn-icon" onclick={() => openEditPanel(kernet)} title="Edit">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
                   <button class="btn-icon delete-action" onclick={() => handleDelete(kernet.id)} title="Hapus">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
@@ -146,32 +213,128 @@
   </div>
 </div>
 
-<!-- ADD MODAL -->
-{#if isModalOpen}
-  <div class="modal-backdrop-custom" onclick={() => isModalOpen = false}>
-    <div class="modal-box-custom" onclick={e => e.stopPropagation()}>
-      <h3>Tambah Kernet Baru</h3>
-      <form onsubmit={handleAdd}>
-        <div class="form-group">
-          <label class="form-label" for="nik">NIK</label>
-          <input class="form-input" id="nik" type="text" bind:value={newKernet.nik} placeholder="Masukkan Nomor Induk Kependudukan" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="nama">Nama Lengkap</label>
-          <input class="form-input" id="nama" type="text" bind:value={newKernet.nama} placeholder="Masukkan Nama Lengkap" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="telepon">No. Telepon</label>
-          <input class="form-input" id="telepon" type="text" bind:value={newKernet.telepon} placeholder="Contoh: 081234567888" required />
-        </div>
-        <div class="modal-actions">
-          <button class="btn btn-outline" type="button" onclick={() => isModalOpen = false}>Batal</button>
-          <button class="btn btn-primary" type="submit">Simpan</button>
-        </div>
-      </form>
+<!-- SLIDE UP ADD PANEL -->
+<div class="slide-up-panel" class:open={activePanel === 'add'}>
+  <div class="panel-header-card">
+    <button class="back-btn" onclick={() => activePanel = 'list'} type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/>
+      </svg>
+      Kembali ke Daftar
+    </button>
+    <div class="panel-header-info">
+      <div class="header-icon-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </div>
+      <div class="header-text-box">
+        <h2>Tambah Kernet Baru</h2>
+        <p>Welcome to Aplikasi Booking Unair</p>
+      </div>
     </div>
   </div>
-{/if}
+
+  <div class="card form-container-card">
+    <form onsubmit={handleAdd}>
+      <div style="max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="add-nama">Nama Kernet</label>
+          <input class="form-input" id="add-nama" type="text" bind:value={newKernet.nama_kernet} placeholder="Contoh: Agung susilo" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Foto</label>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="file" id="file-photo-new" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'new')} />
+            <button class="btn btn-outline btn-sm" type="button" onclick={() => triggerFileInput('new')}>Choose File</button>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">*max file 2 MB</span>
+            {#if newKernet.photo}
+              <img src={newKernet.photo} alt="Preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);" />
+            {/if}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-bank">Nama Bank</label>
+          <input class="form-input" id="add-bank" type="text" bind:value={newKernet.nama_bank} placeholder="Contoh: Bank Mandiri" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-rekening">Nomor Rekening</label>
+          <input class="form-input" id="add-rekening" type="text" bind:value={newKernet.no_rekening} placeholder="Contoh: 13231564634564" required />
+        </div>
+      </div>
+
+      <div class="panel-actions-wrapper" style="margin-top: 32px;">
+        <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
+        <button class="btn" type="submit" style="background: #10b981; color: white; border: none; padding: 10px 24px;">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SLIDE UP EDIT PANEL -->
+<div class="slide-up-panel" class:open={activePanel === 'edit'}>
+  <div class="panel-header-card">
+    <button class="back-btn" onclick={() => activePanel = 'list'} type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/>
+      </svg>
+      Kembali ke Daftar
+    </button>
+    <div class="panel-header-info">
+      <div class="header-icon-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </div>
+      <div class="header-text-box">
+        <h2>Edit Kernet</h2>
+        <p>Welcome to Aplikasi Booking Unair</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-container-card">
+    <form onsubmit={handleEdit}>
+      <div style="max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-nama">Nama Kernet</label>
+          <input class="form-input" id="edit-nama" type="text" bind:value={selectedKernet.nama_kernet} required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Foto</label>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="file" id="file-photo-edit" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'edit')} />
+            <button class="btn btn-outline btn-sm" type="button" onclick={() => triggerFileInput('edit')}>Choose File</button>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">*max file 2 MB</span>
+            {#if selectedKernet.photo}
+              <img src={selectedKernet.photo} alt="Preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);" />
+            {/if}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-bank">Nama Bank</label>
+          <input class="form-input" id="edit-bank" type="text" bind:value={selectedKernet.nama_bank} required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-rekening">Nomor Rekening</label>
+          <input class="form-input" id="edit-rekening" type="text" bind:value={selectedKernet.no_rekening} required />
+        </div>
+      </div>
+
+      <div class="panel-actions-wrapper" style="margin-top: 32px;">
+        <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
+        <button class="btn" type="submit" style="background: #10b981; color: white; border: none; padding: 10px 24px;">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 {#if confirmDialog.open}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -213,6 +376,18 @@
 {/if}
 
 <style>
+  .page-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
   .font-mono {
     font-family: monospace;
     font-size: 0.875rem;
@@ -224,13 +399,140 @@
     display: flex;
     gap: 6px;
   }
+
+  .avatar-cell {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .table-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .table-avatar-placeholder {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
   .delete-action:hover {
     background: var(--danger-bg) !important;
     color: var(--danger) !important;
     border-color: var(--danger-border) !important;
   }
 
-  /* Custom Confirm Dialog Styles */
+  /* Slide-up panel in red boundary area (only main content) */
+  .slide-up-panel {
+    position: fixed;
+    top: var(--navbar-height);
+    bottom: 0;
+    right: 0;
+    left: var(--sidebar-width);
+    background: #f0f4f8;
+    z-index: 85;
+    padding: 28px 32px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), left var(--transition-normal);
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+
+  .slide-up-panel.open {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* Handle dynamic left offset syncing with sidebar animation */
+  :global(.main-content.collapsed) .slide-up-panel {
+    left: var(--sidebar-collapsed-width);
+  }
+
+  /* Header Card styling matching mockup */
+  .panel-header-card {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+    margin-bottom: 16px;
+    padding: 0;
+    transition: color var(--transition-fast);
+  }
+
+  .back-btn:hover {
+    color: var(--primary-light);
+  }
+
+  .panel-header-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--primary-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-text-box h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .header-text-box p {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin: 2px 0 0 0;
+  }
+
+  .form-container-card {
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .btn-sm {
+    padding: 6px 16px !important;
+    font-size: 0.8125rem !important;
+    height: auto !important;
+  }
+
+  /* Confirm Dialog Styles */
   .confirm-backdrop {
     position: fixed;
     top: 0;
@@ -305,23 +607,7 @@
     background: #dc2626 !important;
   }
 
-  .btn-sm {
-    padding: 6px 16px !important;
-    font-size: 0.8125rem !important;
-    height: auto !important;
-  }
-
-  @keyframes confirmScaleIn {
-    from {
-      transform: scale(0.95);
-      opacity: 0;
-    }
-    to {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-  /* Custom Toast Notification Styles */
+  /* Toast Notification Styles */
   .toast-notification {
     position: fixed;
     top: 24px;
@@ -363,6 +649,21 @@
     to {
       transform: translateY(0);
       opacity: 1;
+    }
+  }
+
+  .panel-actions-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+  }
+
+  @media (max-width: 800px) {
+    .slide-up-panel {
+      padding: 16px;
     }
   }
 </style>

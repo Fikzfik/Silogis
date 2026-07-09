@@ -5,7 +5,7 @@
 
   let bookings = $state(mockBookings);
   let drivers = $state(mockDrivers.filter(d => d.status === 'aktif'));
-  let vehicles = $state(mockKendaraan.filter(v => v.status === 'tersedia'));
+  let vehicles = $state(mockKendaraan);
 
   let selectedBooking: Booking | null = $state(null);
   let isVerifyModalOpen = $state(false);

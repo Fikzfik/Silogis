@@ -17,14 +17,7 @@
     }
   }
 
-  function getVehicleStatusVariant(status: string) {
-    switch (status) {
-      case 'tersedia':   return 'success';
-      case 'digunakan':   return 'info';
-      case 'maintenance': return 'danger';
-      default:            return 'default';
-    }
-  }
+
 </script>
 
 <div class="dashboard-container fade-in">
@@ -129,7 +122,6 @@
               <th>No. Polisi</th>
               <th>Nama Kendaraan</th>
               <th>Kapasitas</th>
-              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -138,11 +130,6 @@
                 <td class="font-mono text-bold">{vehicle.nopol}</td>
                 <td>{vehicle.nama}</td>
                 <td>{vehicle.kapasitas} Kursi</td>
-                <td>
-                  <Badge variant={getVehicleStatusVariant(vehicle.status)}>
-                    {vehicle.status}
-                  </Badge>
-                </td>
               </tr>
             {/each}
           </tbody>

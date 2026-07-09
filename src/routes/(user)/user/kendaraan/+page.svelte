@@ -4,14 +4,7 @@
 
   let vehicles = $state(mockKendaraan);
 
-  function getVehicleStatusVariant(status: string) {
-    switch (status) {
-      case 'tersedia':   return 'success';
-      case 'digunakan':   return 'info';
-      case 'maintenance': return 'danger';
-      default:            return 'default';
-    }
-  }
+
 </script>
 
 <div class="page-container fade-in">
@@ -28,9 +21,6 @@
         </div>
         <div class="card-body-custom">
           <div class="card-badge-row">
-            <Badge variant={getVehicleStatusVariant(vehicle.status)}>
-              {vehicle.status}
-            </Badge>
             <span class="seat-badge">👤 {vehicle.kapasitas} Kursi</span>
           </div>
           <h3 class="vehicle-title">{vehicle.nama}</h3>

@@ -21,7 +21,6 @@ export interface Kendaraan {
   foto_utama?: string;
   foto_pendukung1?: string;
   foto_pendukung2?: string;
-  status: KendaraanStatus;
   merk?: string;
   tipe?: string;
 }
@@ -41,13 +40,17 @@ export interface Driver {
 // ---- Trayek ----
 export interface Trayek {
   id: string;
-  kode: string;
-  nama: string;
-  asal: string;
-  tujuan: string;
-  jarak_km: number;
-  estimasi_jam: number;
-  biaya: number;
+  jurusan: string;
+  harga: string;
+  kota_tujuan: string;
+  harga_mobil?: string;
+  harga_bus_kecil?: string;
+  harga_bus_besar?: string;
+  lembur_mobil?: string;
+  lembur_bus_kecil?: string;
+  lembur_bus_besar?: string;
+  kernet_bus_kecil?: string;
+  kernet_bus_kecil_lembur?: string;
 }
 
 // ---- Wilayah ----
@@ -139,11 +142,8 @@ export interface Penilaian {
 // ---- Account (for admin management) ----
 export interface Account {
   id: string;
-  nipnik: string;
-  nama: string;
   email: string;
-  role: 'admin' | 'driver' | 'user';
-  divisi?: string;
-  status: 'aktif' | 'nonaktif';
-  created_at: string;
+  username: string;
+  role: 'Admin' | 'Petugas Ruangan' | 'Petugas Kendaraan';
+  created_at?: string;
 }

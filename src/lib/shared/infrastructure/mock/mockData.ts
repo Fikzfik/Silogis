@@ -5,14 +5,9 @@ import type {
 
 // ---- Users / Accounts ----
 export const mockAccounts: Account[] = [
-  { id: '1', nipnik: '198001010001', nama: 'Dr. Andi Wibowo, M.T.', email: 'andi.wibowo@unair.ac.id', role: 'admin',  divisi: 'Biro Umum', status: 'aktif', created_at: '2024-01-10' },
-  { id: '2', nipnik: '198001010002', nama: 'Budi Santoso',          email: 'budi.santoso@unair.ac.id', role: 'driver', divisi: '-',          status: 'aktif', created_at: '2024-01-15' },
-  { id: '3', nipnik: '198001010003', nama: 'Siti Rahayu, S.E.',     email: 'siti.rahayu@unair.ac.id',  role: 'user',   divisi: 'FEB',         status: 'aktif', created_at: '2024-02-01' },
-  { id: '4', nipnik: '198001010004', nama: 'Rudi Hermawan',          email: 'rudi.hermawan@unair.ac.id', role: 'driver', divisi: '-',          status: 'aktif', created_at: '2024-02-10' },
-  { id: '5', nipnik: '198001010005', nama: 'Dewi Kusuma, M.Hum.',   email: 'dewi.kusuma@unair.ac.id',  role: 'user',   divisi: 'FIB',         status: 'aktif', created_at: '2024-03-01' },
-  { id: '6', nipnik: '198001010006', nama: 'Agus Prasetyo',          email: 'agus.prasetyo@unair.ac.id', role: 'driver', divisi: '-',          status: 'nonaktif', created_at: '2024-03-05' },
-  { id: '7', nipnik: '198001010007', nama: 'Lestari Putri, S.Kom.', email: 'lestari.putri@unair.ac.id', role: 'user',  divisi: 'FKTI',        status: 'aktif', created_at: '2024-03-15' },
-  { id: '8', nipnik: '198001010008', nama: 'Hendra Gunawan',         email: 'hendra.gunawan@unair.ac.id', role: 'user', divisi: 'FK',         status: 'aktif', created_at: '2024-04-01' },
+  { id: '1', email: 'admin@gmail.com', username: 'admin', role: 'Admin', created_at: '2024-01-10' },
+  { id: '2', email: 'petugas_ruangan@unair.ac.id', username: 'petugas_ruangan', role: 'Petugas Ruangan', created_at: '2024-01-15' },
+  { id: '3', email: 'petugas_kendaraan@unair.ac.id', username: 'petugas_kendaraan', role: 'Petugas Kendaraan', created_at: '2024-02-01' },
 ];
 
 // ---- Mock Auth Credentials ----
@@ -41,7 +36,6 @@ export const mockKendaraan: Kendaraan[] = [
     no_mesin: '708765',
     no_rangka: '12233',
     foto_utama: '/unair_building.png',
-    status: 'tersedia',
     merk: 'Toyota',
     tipe: 'Hiace'
   },
@@ -61,7 +55,6 @@ export const mockKendaraan: Kendaraan[] = [
     tahun: 2021,
     no_mesin: '987654',
     no_rangka: '54321',
-    status: 'digunakan',
     merk: 'Isuzu',
     tipe: 'Elf'
   },
@@ -81,7 +74,6 @@ export const mockKendaraan: Kendaraan[] = [
     tahun: 2023,
     no_mesin: '123987',
     no_rangka: '98712',
-    status: 'tersedia',
     merk: 'Toyota',
     tipe: 'Innova'
   }
@@ -97,11 +89,90 @@ export const mockDrivers: Driver[] = [
 
 // ---- Trayek ----
 export const mockTrayek: Trayek[] = [
-  { id: 't1', kode: 'TRY-001', nama: 'Surabaya - Malang',    asal: 'Surabaya', tujuan: 'Malang',    jarak_km: 92,  estimasi_jam: 2.5, biaya: 250000 },
-  { id: 't2', kode: 'TRY-002', nama: 'Surabaya - Gresik',    asal: 'Surabaya', tujuan: 'Gresik',    jarak_km: 25,  estimasi_jam: 1,   biaya: 100000 },
-  { id: 't3', kode: 'TRY-003', nama: 'Surabaya - Sidoarjo',  asal: 'Surabaya', tujuan: 'Sidoarjo',  jarak_km: 30,  estimasi_jam: 1,   biaya: 120000 },
-  { id: 't4', kode: 'TRY-004', nama: 'Surabaya - Mojokerto', asal: 'Surabaya', tujuan: 'Mojokerto', jarak_km: 52,  estimasi_jam: 1.5, biaya: 175000 },
-  { id: 't5', kode: 'TRY-005', nama: 'Surabaya - Pasuruan',  asal: 'Surabaya', tujuan: 'Pasuruan',  jarak_km: 65,  estimasi_jam: 2,   biaya: 200000 },
+  {
+    id: 't1',
+    jurusan: 'Trayek D',
+    harga: '250.000',
+    kota_tujuan: 'Blitar, Jember, Lumajang, Madiun, Tulungagung, Trenggalek, tempat lain sewilayah',
+    harga_mobil: '250000',
+    lembur_mobil: '125000',
+    harga_bus_kecil: '500000',
+    lembur_bus_kecil: '150000',
+    harga_bus_besar: '850000',
+    lembur_bus_besar: '175000',
+    kernet_bus_kecil: '150000',
+    kernet_bus_kecil_lembur: '25000'
+  },
+  {
+    id: 't2',
+    jurusan: 'Trayek A',
+    harga: '100.000',
+    kota_tujuan: 'Dalam kota, Bangil, Bangkalan, Krian, Sidoarjo, tempat lain sewilayah',
+    harga_mobil: '100000',
+    lembur_mobil: '50000',
+    harga_bus_kecil: '150000',
+    lembur_bus_kecil: '75000',
+    harga_bus_besar: '200000',
+    lembur_bus_besar: '100000',
+    kernet_bus_kecil: '75000',
+    kernet_bus_kecil_lembur: '37500'
+  },
+  {
+    id: 't3',
+    jurusan: 'Trayek E',
+    harga: '150.000',
+    kota_tujuan: 'Jombang, Lamongan, Kertosono, Mojokerto, Pandaan, Pasuruan, tempat lain sewilayah',
+    harga_mobil: '150000',
+    lembur_mobil: '75000',
+    harga_bus_kecil: '200000',
+    lembur_bus_kecil: '10000',
+    harga_bus_besar: '250000',
+    lembur_bus_besar: '125000',
+    kernet_bus_kecil: '75000',
+    kernet_bus_kecil_lembur: '37500'
+  },
+  {
+    id: 't4',
+    jurusan: 'Trayek F',
+    harga: '300.000',
+    kota_tujuan: 'Bondowoso, Pacitan, Ngawi, Ponorogo, tempat lain sewilayah',
+    harga_mobil: '300000',
+    lembur_mobil: '150000',
+    harga_bus_kecil: '350000',
+    lembur_bus_kecil: '175000',
+    harga_bus_besar: '400000',
+    lembur_bus_besar: '200000',
+    kernet_bus_kecil: '150000',
+    kernet_bus_kecil_lembur: '75000'
+  },
+  {
+    id: 't5',
+    jurusan: 'Luar Provinsi',
+    harga: '400.000',
+    kota_tujuan: 'Banyuwangi, Pacitan dan Luar Provinsi',
+    harga_mobil: '400000',
+    lembur_mobil: '200000',
+    harga_bus_kecil: '450000',
+    lembur_bus_kecil: '225000',
+    harga_bus_besar: '500000',
+    lembur_bus_besar: '250000',
+    kernet_bus_kecil: '225000',
+    kernet_bus_kecil_lembur: '112500'
+  },
+  {
+    id: 't6',
+    jurusan: 'Trayek C',
+    harga: '200.000',
+    kota_tujuan: 'Batu, Bojonegoro, Kertosono, Kediri, Malang, Nganjuk',
+    harga_mobil: '200000',
+    lembur_mobil: '100000',
+    harga_bus_kecil: '250000',
+    lembur_bus_kecil: '125000',
+    harga_bus_besar: '300000',
+    lembur_bus_besar: '150000',
+    kernet_bus_kecil: '125000',
+    kernet_bus_kecil_lembur: '37500'
+  }
 ];
 
 // ---- Wilayah ----
@@ -227,10 +298,10 @@ export const mockAdminStats = {
   totalBooking:    mockBookings.length,
   bookingPending:  mockBookings.filter(b => b.status === 'pending').length,
   totalKendaraan:  mockKendaraan.length,
-  kendaraanAktif:  mockKendaraan.filter(k => k.status === 'tersedia').length,
+  kendaraanAktif:  mockKendaraan.length,
   totalDriver:     mockDrivers.length,
   driverAktif:     mockDrivers.filter(d => d.status === 'aktif').length,
-  totalPengguna:   mockAccounts.filter(a => a.role === 'user').length,
+  totalPengguna:   mockAccounts.filter(a => a.role !== 'Admin').length,
 };
 
 export const mockUserStats = (userId: string) => {

@@ -2,53 +2,23 @@
   import Badge from '$lib/shared/presentation/components/ui/Badge.svelte';
   import { mockAccounts } from '$lib/shared/infrastructure/mock/mockData';
   import type { Account } from '$lib/shared/domain/types';
-  import { slide } from 'svelte/transition';
 
-  interface AccountExtended extends Account {
-    foto_profil?: string;
-    foto_pendukung1?: string;
-    foto_pendukung2?: string;
-  }
-
-  let accounts: AccountExtended[] = $state(mockAccounts.map(acc => ({
-    ...acc,
-    foto_profil: '',
-    foto_pendukung1: '',
-    foto_pendukung2: ''
-  })));
+  let accounts: Account[] = $state(mockAccounts);
 
   let activePanel: 'list' | 'add' | 'edit' = $state('list');
 
   let newAccount = $state({
-    nipnik: '',
-    nama: '',
     email: '',
-    role: 'user' as 'admin' | 'driver' | 'user',
-    divisi: '',
-    status: 'aktif' as 'aktif' | 'nonaktif',
-    foto_profil: '',
-    foto_pendukung1: '',
-    foto_pendukung2: ''
+    username: '',
+    role: 'Admin' as 'Admin' | 'Petugas Ruangan' | 'Petugas Kendaraan'
   });
 
-  let selectedAccount: AccountExtended = $state({
+  let selectedAccount: Account = $state({
     id: '',
-    nipnik: '',
-    nama: '',
     email: '',
-    role: 'user',
-    divisi: '',
-    status: 'aktif',
-    created_at: '',
-    foto_profil: '',
-    foto_pendukung1: '',
-    foto_pendukung2: ''
+    username: '',
+    role: 'Admin'
   });
-
-  // State arrays for dynamic optional photos row
-  let newOptionalPhotos: string[] = $state(['', '']);
-  let editOptionalPhotos: string[] = $state(['', '']);
-  let lightboxImage: string | null = $state(null);
 
   // Toast notification state
   let toast = $state({
@@ -93,127 +63,15 @@
     });
   }
 
-  function triggerFileInput(key: string, target: 'new' | 'edit') {
-    const inputId = `file-${key}-${target}`;
-    const input = document.getElementById(inputId) as HTMLInputElement;
-    if (input) input.click();
-  }
-
-  function handleFileChangeCustom(e: Event, key: 'foto_profil' | 'foto_pendukung1' | 'foto_pendukung2', target: 'new' | 'edit') {
-    const input = e.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        if (target === 'new') {
-          newAccount[key] = result;
-        } else {
-          selectedAccount[key] = result;
-        }
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  }
-
-  async function removePhoto(key: 'foto_profil' | 'foto_pendukung1' | 'foto_pendukung2', target: 'new' | 'edit') {
-    const agreed = await showConfirm(
-      "Hapus Foto Utama",
-      "Apakah Anda yakin ingin menghapus foto utama profil ini?"
-    );
-    if (!agreed) return;
-
-    if (target === 'new') {
-      newAccount[key] = '';
-    } else {
-      selectedAccount[key] = '';
-    }
-    const inputId = `file-${key}-${target}`;
-    const input = document.getElementById(inputId) as HTMLInputElement;
-    if (input) input.value = '';
-  }
-
-  // Dynamic optional slot handlers
-  function addNewOptionalSlot(target: 'new' | 'edit') {
-    if (target === 'new') {
-      newOptionalPhotos = [...newOptionalPhotos, ''];
-    } else {
-      editOptionalPhotos = [...editOptionalPhotos, ''];
-    }
-  }
-
-  function triggerOptionalFileInput(index: number, target: 'new' | 'edit') {
-    const inputId = `file-optional-${index}-${target}`;
-    const input = document.getElementById(inputId) as HTMLInputElement;
-    if (input) input.click();
-  }
-
-  function handleOptionalFileChange(e: Event, index: number, target: 'new' | 'edit') {
-    const input = e.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        if (target === 'new') {
-          newOptionalPhotos[index] = result;
-        } else {
-          editOptionalPhotos[index] = result;
-        }
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  }
-
-  async function removeOptionalPhoto(index: number, target: 'new' | 'edit') {
-    const agreed = await showConfirm(
-      "Hapus Dokumen Pendukung",
-      `Apakah Anda yakin ingin menghapus foto dokumen pendukung ${index + 1} ini?`
-    );
-    if (!agreed) return;
-
-    if (target === 'new') {
-      newOptionalPhotos[index] = '';
-    } else {
-      editOptionalPhotos[index] = '';
-    }
-    const inputId = `file-optional-${index}-${target}`;
-    const input = document.getElementById(inputId) as HTMLInputElement;
-    if (input) input.value = '';
-  }
-
-  function toggleStatus(id: string) {
-    accounts = accounts.map(acc => {
-      if (acc.id === id) {
-        const newStat = acc.status === 'aktif' ? 'nonaktif' as const : 'aktif' as const;
-        showToast(`Akun ${acc.nama} berhasil di-${newStat === 'aktif' ? 'aktifkan' : 'nonaktifkan'}`);
-        return {
-          ...acc,
-          status: newStat
-        };
-      }
-      return acc;
-    });
-  }
-
   function handleAdd(e: Event) {
     e.preventDefault();
     const id = `a${accounts.length + 1}`;
     
-    // Map dynamic optional photos back to model properties
-    newAccount.foto_pendukung1 = newOptionalPhotos[0] || '';
-    newAccount.foto_pendukung2 = newOptionalPhotos[1] || '';
-
-    const payload: AccountExtended = {
+    const payload: Account = {
       id,
-      nipnik: newAccount.nipnik,
-      nama: newAccount.nama,
       email: newAccount.email,
-      role: newAccount.role,
-      divisi: newAccount.divisi,
-      status: newAccount.status,
-      foto_profil: newAccount.foto_profil,
-      foto_pendukung1: newAccount.foto_pendukung1,
-      foto_pendukung2: newAccount.foto_pendukung2,
-      created_at: new Date().toISOString().split('T')[0]
+      username: newAccount.username,
+      role: newAccount.role
     };
 
     accounts = [...accounts, payload];
@@ -221,34 +79,20 @@
 
     // reset form
     newAccount = {
-      nipnik: '',
-      nama: '',
       email: '',
-      role: 'user',
-      divisi: '',
-      status: 'aktif',
-      foto_profil: '',
-      foto_pendukung1: '',
-      foto_pendukung2: ''
+      username: '',
+      role: 'Admin'
     };
-    newOptionalPhotos = ['', ''];
     showToast("Akun pengguna baru berhasil ditambahkan!");
   }
 
-  function openEditPanel(account: AccountExtended) {
+  function openEditPanel(account: Account) {
     selectedAccount = { ...account };
-    editOptionalPhotos = [
-      account.foto_pendukung1 || '',
-      account.foto_pendukung2 || ''
-    ];
     activePanel = 'edit';
   }
 
   function handleEdit(e: Event) {
     e.preventDefault();
-    selectedAccount.foto_pendukung1 = editOptionalPhotos[0] || '';
-    selectedAccount.foto_pendukung2 = editOptionalPhotos[1] || '';
-
     accounts = accounts.map(a => a.id === selectedAccount.id ? selectedAccount : a);
     activePanel = 'list';
     showToast("Perubahan akun berhasil disimpan!");
@@ -285,45 +129,21 @@
       <table>
         <thead>
           <tr>
-            <th>Foto</th>
-            <th>NIP / NIK</th>
-            <th>Nama Lengkap</th>
+            <th>Username</th>
             <th>Email</th>
             <th>Role</th>
-            <th>Unit / Divisi</th>
-            <th>Status</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {#each accounts as acc}
             <tr>
-              <td>
-                <div class="avatar-cell" onclick={() => lightboxImage = acc.foto_profil || '/static/logo_unair.png'} role="button" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter') lightboxImage = acc.foto_profil || '/static/logo_unair.png' }}>
-                  {#if acc.foto_profil}
-                    <img src={acc.foto_profil} alt="Avatar" class="table-avatar-img" />
-                  {:else}
-                    <div class="table-avatar-placeholder">
-                      {acc.nama.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase()}
-                    </div>
-                  {/if}
-                </div>
-              </td>
-              <td class="font-mono text-bold">{acc.nipnik}</td>
-              <td class="text-bold">{acc.nama}</td>
+              <td class="text-bold">{acc.username}</td>
               <td>{acc.email}</td>
-              <td class="capitalize">
-                <Badge variant={acc.role === 'admin' ? 'info' : acc.role === 'driver' ? 'success' : 'secondary'}>
+              <td>
+                <Badge variant={acc.role === 'Admin' ? 'info' : acc.role === 'Petugas Ruangan' ? 'success' : 'secondary'}>
                   {acc.role}
                 </Badge>
-              </td>
-              <td>{acc.divisi || '-'}</td>
-              <td>
-                <button class="status-badge-toggle" onclick={() => toggleStatus(acc.id)} title="Klik untuk mengubah status">
-                  <Badge variant={acc.status === 'aktif' ? 'success' : 'danger'}>
-                    {acc.status}
-                  </Badge>
-                </button>
               </td>
               <td>
                 <div class="action-buttons">
@@ -371,124 +191,28 @@
 
   <div class="card form-container-card">
     <form onsubmit={handleAdd}>
-      <div class="split-form-grid">
-        <!-- LEFT COLUMN -->
-        <div class="form-col">
-          <div class="form-group">
-            <label class="form-label" for="add-nip">NIP / NIK</label>
-            <input class="form-input" id="add-nip" type="text" bind:value={newAccount.nipnik} placeholder="Masukkan NIP atau NIK" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="add-nama">Nama Lengkap</label>
-            <input class="form-input" id="add-nama" type="text" bind:value={newAccount.nama} placeholder="Masukkan Nama Lengkap" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="add-email">Alamat Email</label>
-            <input class="form-input" id="add-email" type="email" bind:value={newAccount.email} placeholder="Contoh: user@unair.ac.id" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="add-role">Hak Akses (Role)</label>
-            <select class="form-select" id="add-role" bind:value={newAccount.role} required>
-              <option value="user">User / Pemohon</option>
-              <option value="driver">Driver / Pengemudi</option>
-              <option value="admin">Admin Aplikasi</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="add-divisi">Unit Kerja / Divisi</label>
-            <input class="form-input" id="add-divisi" type="text" bind:value={newAccount.divisi} placeholder="Contoh: FEB, DSI, FISIP" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="add-status">Status Akun</label>
-            <select class="form-select" id="add-status" bind:value={newAccount.status} required>
-              <option value="aktif">Aktif</option>
-              <option value="nonaktif">Nonaktif</option>
-            </select>
-          </div>
+      <div style="max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="add-email">Email</label>
+          <input class="form-input" id="add-email" type="email" bind:value={newAccount.email} placeholder="Contoh: user@gmail.com" required />
         </div>
 
-        <!-- RIGHT COLUMN -->
-        <div class="form-col border-left-col">
-          <!-- CUSTOM PHOTO UPLOADER GRID -->
-          <div class="photo-upload-section">
-            <span class="form-label">Foto Profil & Identitas</span>
-            
-            <!-- MAIN PHOTO BOX -->
-            <div class="main-photo-uploader" onclick={() => triggerFileInput('foto_profil', 'new')}>
-              {#if newAccount.foto_profil}
-                <img src={newAccount.foto_profil} alt="Foto Profil" class="uploaded-main-image" />
-                <button class="remove-photo-badge" onclick={(e) => { e.stopPropagation(); removePhoto('foto_profil', 'new'); }} type="button">×</button>
-              {:else}
-                <div class="uploader-placeholder">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 16l-4-4-4 4"/>
-                    <line x1="12" y1="12" x2="12" y2="21"/>
-                    <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-                    <polyline points="16 16 12 12 8 16"/>
-                  </svg>
-                  <span class="placeholder-text">Drop avatar here, or <strong>browse</strong></span>
-                  <span class="placeholder-sub">Supports JPG, PNG (Profile Photo)</span>
-                </div>
-              {/if}
-            </div>
-            <input 
-              type="file" 
-              id="file-foto_profil-new" 
-              style="display: none;" 
-              accept="image/*" 
-              onchange={(e) => handleFileChangeCustom(e, 'foto_profil', 'new')} 
-            />
+        <div class="form-group">
+          <label class="form-label" for="add-username">Username</label>
+          <input class="form-input" id="add-username" type="text" bind:value={newAccount.username} placeholder="Contoh: admin" required />
+        </div>
 
-            <!-- OPTIONAL PHOTOS ROW -->
-            <div class="optional-photos-row">
-              {#each newOptionalPhotos as photo, index}
-                <div class="thumbnail-wrapper">
-                  {#if photo}
-                    <!-- svelte-ignore a11y_click_events_have_key_events -->
-                    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-                    <div 
-                      class="optional-photo-thumbnail has-photo" 
-                      onclick={() => lightboxImage = photo} 
-                      role="button"
-                      tabindex="0"
-                    >
-                      <img src={photo} alt="Pendukung {index + 1}" />
-                      <button class="remove-thumb-badge" onclick={(e) => { e.stopPropagation(); removeOptionalPhoto(index, 'new'); }} type="button">×</button>
-                    </div>
-                  {:else}
-                    <button class="add-optional-btn" onclick={() => triggerOptionalFileInput(index, 'new')} type="button">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                        <polyline points="21 15 16 10 5 21"/>
-                      </svg>
-                    </button>
-                  {/if}
-                  <input 
-                    type="file" 
-                    id="file-optional-{index}-new" 
-                    style="display: none;" 
-                    accept="image/*" 
-                    onchange={(e) => handleOptionalFileChange(e, index, 'new')} 
-                  />
-                </div>
-              {/each}
-
-              <!-- Add slot button -->
-              <button class="add-new-slot-btn" onclick={() => addNewOptionalSlot('new')} type="button" title="Tambah slot dokumen">
-                <span class="plus-icon">+</span>
-              </button>
-            </div>
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="add-role">Role</label>
+          <select class="form-select" id="add-role" bind:value={newAccount.role} required>
+            <option value="Admin">Admin</option>
+            <option value="Petugas Ruangan">Petugas Ruangan</option>
+            <option value="Petugas Kendaraan">Petugas Kendaraan</option>
+          </select>
         </div>
       </div>
 
-      <div class="panel-actions-wrapper">
+      <div class="panel-actions-wrapper" style="margin-top: 32px;">
         <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
         <button class="btn btn-primary" type="submit">Simpan Akun</button>
       </div>
@@ -514,148 +238,41 @@
       </div>
       <div class="header-text-box">
         <h2>Edit Detail Akun</h2>
-        <p>Ubah hak akses atau lengkapi dokumen lampiran akun pengguna</p>
+        <p>Welcome to Aplikasi Booking Unair</p>
       </div>
     </div>
   </div>
 
   <div class="card form-container-card">
     <form onsubmit={handleEdit}>
-      <div class="split-form-grid">
-        <!-- LEFT COLUMN -->
-        <div class="form-col">
-          <div class="form-group">
-            <label class="form-label" for="edit-nip">NIP / NIK</label>
-            <input class="form-input" id="edit-nip" type="text" bind:value={selectedAccount.nipnik} required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="edit-nama">Nama Lengkap</label>
-            <input class="form-input" id="edit-nama" type="text" bind:value={selectedAccount.nama} required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="edit-email">Alamat Email</label>
-            <input class="form-input" id="edit-email" type="email" bind:value={selectedAccount.email} required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="edit-role">Hak Akses (Role)</label>
-            <select class="form-select" id="edit-role" bind:value={selectedAccount.role} required>
-              <option value="user">User / Pemohon</option>
-              <option value="driver">Driver / Pengemudi</option>
-              <option value="admin">Admin Aplikasi</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="edit-divisi">Unit Kerja / Divisi</label>
-            <input class="form-input" id="edit-divisi" type="text" bind:value={selectedAccount.divisi} required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="edit-status">Status Akun</label>
-            <select class="form-select" id="edit-status" bind:value={selectedAccount.status} required>
-              <option value="aktif">Aktif</option>
-              <option value="nonaktif">Nonaktif</option>
-            </select>
-          </div>
+      <div style="max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-email">Email</label>
+          <input class="form-input" id="edit-email" type="email" bind:value={selectedAccount.email} required />
         </div>
 
-        <!-- RIGHT COLUMN -->
-        <div class="form-col border-left-col">
-          <!-- CUSTOM PHOTO UPLOADER GRID -->
-          <div class="photo-upload-section">
-            <span class="form-label">Foto Profil & Identitas</span>
-            
-            <!-- MAIN PHOTO BOX -->
-            <div class="main-photo-uploader" onclick={() => triggerFileInput('foto_profil', 'edit')}>
-              {#if selectedAccount.foto_profil}
-                <img src={selectedAccount.foto_profil} alt="Foto Profil" class="uploaded-main-image" />
-                <button class="remove-photo-badge" onclick={(e) => { e.stopPropagation(); removePhoto('foto_profil', 'edit'); }} type="button">×</button>
-              {:else}
-                <div class="uploader-placeholder">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 16l-4-4-4 4"/>
-                    <line x1="12" y1="12" x2="12" y2="21"/>
-                    <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-                    <polyline points="16 16 12 12 8 16"/>
-                  </svg>
-                  <span class="placeholder-text">Drop avatar here, or <strong>browse</strong></span>
-                  <span class="placeholder-sub">Supports JPG, PNG (Profile Photo)</span>
-                </div>
-              {/if}
-            </div>
-            <input 
-              type="file" 
-              id="file-foto_profil-edit" 
-              style="display: none;" 
-              accept="image/*" 
-              onchange={(e) => handleFileChangeCustom(e, 'foto_profil', 'edit')} 
-            />
+        <div class="form-group">
+          <label class="form-label" for="edit-username">Username</label>
+          <input class="form-input" id="edit-username" type="text" bind:value={selectedAccount.username} required />
+        </div>
 
-            <!-- OPTIONAL PHOTOS ROW -->
-            <div class="optional-photos-row">
-              {#each editOptionalPhotos as photo, index}
-                <div class="thumbnail-wrapper">
-                  {#if photo}
-                    <!-- svelte-ignore a11y_click_events_have_key_events -->
-                    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-                    <div 
-                      class="optional-photo-thumbnail has-photo" 
-                      onclick={() => lightboxImage = photo} 
-                      role="button"
-                      tabindex="0"
-                    >
-                      <img src={photo} alt="Pendukung {index + 1}" />
-                      <button class="remove-thumb-badge" onclick={(e) => { e.stopPropagation(); removeOptionalPhoto(index, 'edit'); }} type="button">×</button>
-                    </div>
-                  {:else}
-                    <button class="add-optional-btn" onclick={() => triggerOptionalFileInput(index, 'edit')} type="button">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                        <polyline points="21 15 16 10 5 21"/>
-                      </svg>
-                    </button>
-                  {/if}
-                  <input 
-                    type="file" 
-                    id="file-optional-{index}-edit" 
-                    style="display: none;" 
-                    accept="image/*" 
-                    onchange={(e) => handleOptionalFileChange(e, index, 'edit')} 
-                  />
-                </div>
-              {/each}
-
-              <!-- Add slot button -->
-              <button class="add-new-slot-btn" onclick={() => addNewOptionalSlot('edit')} type="button" title="Tambah slot dokumen">
-                <span class="plus-icon">+</span>
-              </button>
-            </div>
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-role">Role</label>
+          <select class="form-select" id="edit-role" bind:value={selectedAccount.role} required>
+            <option value="Admin">Admin</option>
+            <option value="Petugas Ruangan">Petugas Ruangan</option>
+            <option value="Petugas Kendaraan">Petugas Kendaraan</option>
+          </select>
         </div>
       </div>
 
-      <div class="panel-actions-wrapper">
+      <div class="panel-actions-wrapper" style="margin-top: 32px;">
         <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
         <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
       </div>
     </form>
   </div>
 </div>
-
-{#if lightboxImage}
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="lightbox-backdrop" onclick={() => lightboxImage = null}>
-    <div class="lightbox-container" onclick={(e) => e.stopPropagation()}>
-      <img src={lightboxImage} alt="Preview Foto" class="lightbox-img" />
-      <button class="lightbox-close-btn" onclick={() => lightboxImage = null}>×</button>
-    </div>
-  </div>
-{/if}
 
 {#if confirmDialog.open}
   <!-- svelte-ignore a11y_click_events_have_key_events -->

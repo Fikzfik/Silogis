@@ -1,30 +1,79 @@
 <script lang="ts">
   import Badge from '$lib/shared/presentation/components/ui/Badge.svelte';
 
+  interface DriverVehicleRelation {
+    kategori: string;
+    kendaraan: string;
+  }
+
   interface Driver {
     id: string;
     nip: string;
     nama: string;
-    telepon: string;
-    sim: string;
-    status: 'tersedia' | 'bertugas' | 'cuti';
+    photo_driver?: string;
+    nama_bank: string;
+    no_rekening: string;
+    kendaraan_list: DriverVehicleRelation[];
   }
 
   let drivers: Driver[] = $state([
-    { id: 'd1', nip: '198801232015041001', nama: 'Budi Santoso', telepon: '081234567890', sim: 'SIM B1 Umum', status: 'tersedia' },
-    { id: 'd2', nip: '198505122012121002', nama: 'Joko Widodo', telepon: '082134567891', sim: 'SIM B2 Umum', status: 'bertugas' },
-    { id: 'd3', nip: '199011302018081003', nama: 'Supardi', telepon: '087734567892', sim: 'SIM A', status: 'cuti' },
-    { id: 'd4', nip: '199204152020011004', nama: 'Ahmad Dahlan', telepon: '089934567893', sim: 'SIM B1 Umum', status: 'tersedia' }
+    { 
+      id: 'd1', 
+      nip: '198408112018013101', 
+      nama: 'nurul huda', 
+      photo_driver: '/static/logo_unair.png', 
+      nama_bank: 'Bank Mandiri', 
+      no_rekening: '1410011425659',
+      kendaraan_list: [
+        { kategori: 'Bis Medium', kendaraan: 'Bus BRI HinoFC (L 7001 AH)' },
+        { kategori: 'Bis Medium', kendaraan: 'Hino GB 2 (L 7031 AH)' },
+        { kategori: 'Bis Medium', kendaraan: 'Bus Hino FB130 GarudaMuka 1 (L 7653 AP)' },
+        { kategori: 'Bis Medium', kendaraan: 'Bus Hino FB130 GarudaMuka 1 (L 7653 AP)' }
+      ] 
+    },
+    { 
+      id: 'd2', 
+      nip: '198505122012121002', 
+      nama: 'Budi Santoso', 
+      photo_driver: '', 
+      nama_bank: 'Bank BRI', 
+      no_rekening: '12345678901',
+      kendaraan_list: [
+        { kategori: 'Mobil', kendaraan: 'Toyota Innova Reborn (L 9012 EF)' }
+      ] 
+    }
   ]);
 
-  let isModalOpen = $state(false);
+  let activePanel: 'list' | 'add' | 'edit' = $state('list');
+
   let newDriver = $state({
     nip: '',
     nama: '',
-    telepon: '',
-    sim: 'SIM B1 Umum',
-    status: 'tersedia'
+    photo_driver: '',
+    nama_bank: '',
+    no_rekening: '',
+    kendaraan_list: [] as DriverVehicleRelation[]
   });
+
+  let selectedDriver: Driver = $state({
+    id: '',
+    nip: '',
+    nama: '',
+    photo_driver: '',
+    nama_bank: '',
+    no_rekening: '',
+    kendaraan_list: []
+  });
+
+  const listKategori = ['Bis Medium', 'Mobil', 'Minibus', 'Big Bus', 'Sepeda Motor'];
+  const listKendaraan = [
+    { kategori: 'Bis Medium', nama: 'Bus BRI HinoFC (L 7001 AH)' },
+    { kategori: 'Bis Medium', nama: 'Hino GB 2 (L 7031 AH)' },
+    { kategori: 'Bis Medium', nama: 'Bus Hino FB130 GarudaMuka 1 (L 7653 AP)' },
+    { kategori: 'Mobil', nama: 'Toyota Innova Reborn (L 9012 EF)' },
+    { kategori: 'Mobil', nama: 'Elf Long Executive (L 5678 CD)' },
+    { kategori: 'Minibus', nama: 'Toyota Hiace Plat Merah (L 7568 AP)' }
+  ];
 
   // Toast notification state
   let toast = $state({
@@ -69,19 +118,57 @@
     });
   }
 
+  function triggerFileInput(target: 'new' | 'edit') {
+    const inputId = `file-photo-${target}`;
+    const input = document.getElementById(inputId) as HTMLInputElement;
+    if (input) input.click();
+  }
+
+  function handleFileChange(e: Event, target: 'new' | 'edit') {
+    const input = e.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result as string;
+        if (target === 'new') {
+          newDriver.photo_driver = result;
+        } else {
+          selectedDriver.photo_driver = result;
+        }
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
   function handleAdd(e: Event) {
     e.preventDefault();
     const id = `d${drivers.length + 1}`;
     drivers = [...drivers, { id, ...newDriver } as Driver];
-    isModalOpen = false;
+    activePanel = 'list';
     newDriver = {
       nip: '',
       nama: '',
-      telepon: '',
-      sim: 'SIM B1 Umum',
-      status: 'tersedia'
+      photo_driver: '',
+      nama_bank: '',
+      no_rekening: '',
+      kendaraan_list: []
     };
     showToast("Driver baru berhasil ditambahkan!");
+  }
+
+  function openEditPanel(driver: Driver) {
+    selectedDriver = { 
+      ...driver,
+      kendaraan_list: driver.kendaraan_list.map(k => ({ ...k }))
+    };
+    activePanel = 'edit';
+  }
+
+  function handleEdit(e: Event) {
+    e.preventDefault();
+    drivers = drivers.map(d => d.id === selectedDriver.id ? selectedDriver : d);
+    activePanel = 'list';
+    showToast("Perubahan driver berhasil disimpan!");
   }
 
   async function handleDelete(id: string) {
@@ -92,6 +179,44 @@
     if (agreed) {
       drivers = drivers.filter(d => d.id !== id);
       showToast("Driver berhasil dihapus!");
+      if (activePanel === 'edit') {
+        activePanel = 'list';
+      }
+    }
+  }
+
+  function addKendaraanRow(target: 'new' | 'edit') {
+    const row = { kategori: listKategori[0], kendaraan: '' };
+    const matchingVehicles = listKendaraan.filter(v => v.kategori === row.kategori);
+    if (matchingVehicles.length > 0) {
+      row.kendaraan = matchingVehicles[0].nama;
+    }
+    if (target === 'new') {
+      newDriver.kendaraan_list = [...newDriver.kendaraan_list, row];
+    } else {
+      selectedDriver.kendaraan_list = [...selectedDriver.kendaraan_list, row];
+    }
+  }
+
+  function removeKendaraanRow(index: number, target: 'new' | 'edit') {
+    if (target === 'new') {
+      newDriver.kendaraan_list = newDriver.kendaraan_list.filter((_, i) => i !== index);
+    } else {
+      selectedDriver.kendaraan_list = selectedDriver.kendaraan_list.filter((_, i) => i !== index);
+    }
+  }
+
+  function handleKategoriChange(index: number, target: 'new' | 'edit', kategori: string) {
+    const matchingVehicles = listKendaraan.filter(v => v.kategori === kategori);
+    const defaultVehicle = matchingVehicles.length > 0 ? matchingVehicles[0].nama : '';
+    if (target === 'new') {
+      newDriver.kendaraan_list[index].kategori = kategori;
+      newDriver.kendaraan_list[index].kendaraan = defaultVehicle;
+      newDriver.kendaraan_list = [...newDriver.kendaraan_list];
+    } else {
+      selectedDriver.kendaraan_list[index].kategori = kategori;
+      selectedDriver.kendaraan_list[index].kendaraan = defaultVehicle;
+      selectedDriver.kendaraan_list = [...selectedDriver.kendaraan_list];
     }
   }
 </script>
@@ -102,7 +227,7 @@
       <h1>Master Data Driver (Pengemudi)</h1>
       <p>Kelola data personal, nomor SIM, status penugasan, dan informasi kontak pengemudi armada.</p>
     </div>
-    <button class="btn btn-primary" onclick={() => isModalOpen = true}>
+    <button class="btn btn-primary" onclick={() => activePanel = 'add'}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
@@ -115,28 +240,51 @@
       <table>
         <thead>
           <tr>
+            <th>Foto</th>
             <th>NIP / NIK</th>
             <th>Nama Lengkap</th>
-            <th>No. Telepon</th>
-            <th>Tipe SIM</th>
-            <th>Status</th>
+            <th>Bank & Rekening</th>
+            <th>Daftar Kendaraan</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {#each drivers as driver}
             <tr>
+              <td>
+                <div class="avatar-cell">
+                  {#if driver.photo_driver}
+                    <img src={driver.photo_driver} alt="Driver" class="table-avatar-img" />
+                  {:else}
+                    <div class="table-avatar-placeholder">
+                      {driver.nama.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase()}
+                    </div>
+                  {/if}
+                </div>
+              </td>
               <td class="font-mono text-bold">{driver.nip}</td>
               <td class="text-bold">{driver.nama}</td>
-              <td>{driver.telepon}</td>
-              <td><span class="badge-sim">{driver.sim}</span></td>
+              <td>{driver.nama_bank} - <span class="font-mono">{driver.no_rekening}</span></td>
               <td>
-                <Badge variant={driver.status === 'tersedia' ? 'success' : driver.status === 'bertugas' ? 'info' : 'danger'}>
-                  {driver.status}
-                </Badge>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  {#each driver.kendaraan_list as vk}
+                    <div style="font-size: 0.8125rem;">
+                      <span class="badge-sim" style="padding: 1px 4px; font-size: 0.7rem; margin-right: 4px;">{vk.kategori}</span>
+                      {vk.kendaraan}
+                    </div>
+                  {:else}
+                    <span style="color: var(--text-muted); font-size: 0.8125rem;">Belum ada kendaraan</span>
+                  {/each}
+                </div>
               </td>
               <td>
                 <div class="action-buttons">
+                  <button class="btn-icon" onclick={() => openEditPanel(driver)} title="Edit">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
                   <button class="btn-icon delete-action" onclick={() => handleDelete(driver.id)} title="Hapus">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
@@ -152,40 +300,201 @@
   </div>
 </div>
 
-<!-- ADD MODAL -->
-{#if isModalOpen}
-  <div class="modal-backdrop-custom" onclick={() => isModalOpen = false}>
-    <div class="modal-box-custom" onclick={e => e.stopPropagation()}>
-      <h3>Tambah Driver Baru</h3>
-      <form onsubmit={handleAdd}>
-        <div class="form-group">
-          <label class="form-label" for="nip">NIP / NIK</label>
-          <input class="form-input" id="nip" type="text" bind:value={newDriver.nip} placeholder="Masukkan NIP atau NIK" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="nama">Nama Lengkap</label>
-          <input class="form-input" id="nama" type="text" bind:value={newDriver.nama} placeholder="Masukkan Nama Lengkap" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="telepon">No. Telepon</label>
-          <input class="form-input" id="telepon" type="text" bind:value={newDriver.telepon} placeholder="Contoh: 081234567890" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="sim">Tipe SIM</label>
-          <select class="form-select" id="sim" bind:value={newDriver.sim} required>
-            <option value="SIM A">SIM A</option>
-            <option value="SIM B1 Umum">SIM B1 Umum</option>
-            <option value="SIM B2 Umum">SIM B2 Umum</option>
-          </select>
-        </div>
-        <div class="modal-actions">
-          <button class="btn btn-outline" type="button" onclick={() => isModalOpen = false}>Batal</button>
-          <button class="btn btn-primary" type="submit">Simpan</button>
-        </div>
-      </form>
+<!-- SLIDE UP ADD PANEL -->
+<div class="slide-up-panel" class:open={activePanel === 'add'}>
+  <div class="panel-header-card">
+    <button class="back-btn" onclick={() => activePanel = 'list'} type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/>
+      </svg>
+      Kembali ke Daftar
+    </button>
+    <div class="panel-header-info">
+      <div class="header-icon-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>
+        </svg>
+      </div>
+      <div class="header-text-box">
+        <h2>Tambah Driver Baru</h2>
+        <p>Tambah data personal driver dan pasangkan dengan kendaraan operasional</p>
+      </div>
     </div>
   </div>
-{/if}
+
+  <div class="card form-container-card">
+    <form onsubmit={handleAdd}>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="add-nip">Nik/Nip</label>
+          <input class="form-input" id="add-nip" type="text" bind:value={newDriver.nip} placeholder="198408112018013101" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-nama">Nama Lengkap</label>
+          <input class="form-input" id="add-nama" type="text" bind:value={newDriver.nama} placeholder="nurul huda" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Foto Driver</label>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="file" id="file-photo-new" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'new')} />
+            <button class="btn btn-outline btn-sm" type="button" onclick={() => triggerFileInput('new')}>Choose File</button>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">*max file 2 MB</span>
+            {#if newDriver.photo_driver}
+              <img src={newDriver.photo_driver} alt="Preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);" />
+            {/if}
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+        <div class="form-group">
+          <label class="form-label" for="add-bank">Nama Bank</label>
+          <input class="form-input" id="add-bank" type="text" bind:value={newDriver.nama_bank} placeholder="Bank Mandiri" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-rekening">No Rekening</label>
+          <input class="form-input" id="add-rekening" type="text" bind:value={newDriver.no_rekening} placeholder="1410011425659" required />
+        </div>
+      </div>
+
+      <!-- KENDARAAN SECTION -->
+      <div style="margin-bottom: 30px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+        <h4 style="margin: 0 0 16px 0; font-weight: 600; font-size: 1rem; color: var(--text-primary);">Daftar Pasangan Kategori & Kendaraan</h4>
+        
+        {#each newDriver.kendaraan_list as vk, index}
+          <div style="display: grid; grid-template-columns: 1.5fr 2.5fr 80px; gap: 20px; align-items: flex-end; margin-bottom: 12px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 0.75rem;">Kategori</label>
+              <select class="form-select" bind:value={vk.kategori} onchange={(e) => handleKategoriChange(index, 'new', (e.target as HTMLSelectElement).value)}>
+                {#each listKategori as cat}
+                  <option value={cat}>{cat}</option>
+                {/each}
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 0.75rem;">Kendaraan</label>
+              <select class="form-select" bind:value={vk.kendaraan}>
+                {#each listKendaraan.filter(v => v.kategori === vk.kategori) as v}
+                  <option value={v.nama}>{v.nama}</option>
+                {/each}
+              </select>
+            </div>
+            <button class="btn btn-danger" type="button" style="height: 38px; padding: 0;" onclick={() => removeKendaraanRow(index, 'new')}>Hapus</button>
+          </div>
+        {/each}
+
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);">Tambah Kendaraan</span>
+          <button class="btn btn-primary btn-sm" type="button" style="width: fit-content; background: #007bff; border-color: #007bff;" onclick={() => addKendaraanRow('new')}>Tambah</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+        <button class="btn" type="submit" style="background: #10b981; color: white; border: none; padding: 10px 24px;">Simpan</button>
+        <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SLIDE UP EDIT PANEL -->
+<div class="slide-up-panel" class:open={activePanel === 'edit'}>
+  <div class="panel-header-card">
+    <button class="back-btn" onclick={() => activePanel = 'list'} type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/>
+      </svg>
+      Kembali ke Daftar
+    </button>
+    <div class="panel-header-info">
+      <div class="header-icon-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </div>
+      <div class="header-text-box">
+        <h2>Edit Detail Driver</h2>
+        <p>Welcome to Aplikasi Booking Unair</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-container-card">
+    <form onsubmit={handleEdit}>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-nip">Nik/Nip</label>
+          <input class="form-input" id="edit-nip" type="text" bind:value={selectedDriver.nip} required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-nama">Nama Lengkap</label>
+          <input class="form-input" id="edit-nama" type="text" bind:value={selectedDriver.nama} required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Foto Driver</label>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="file" id="file-photo-edit" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'edit')} />
+            <button class="btn btn-outline btn-sm" type="button" onclick={() => triggerFileInput('edit')}>Choose File</button>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">*max file 2 MB</span>
+            {#if selectedDriver.photo_driver}
+              <img src={selectedDriver.photo_driver} alt="Preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);" />
+            {/if}
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-bank">Nama Bank</label>
+          <input class="form-input" id="edit-bank" type="text" bind:value={selectedDriver.nama_bank} required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-rekening">No Rekening</label>
+          <input class="form-input" id="edit-rekening" type="text" bind:value={selectedDriver.no_rekening} required />
+        </div>
+      </div>
+
+      <!-- KENDARAAN SECTION -->
+      <div style="margin-bottom: 30px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+        <h4 style="margin: 0 0 16px 0; font-weight: 600; font-size: 1rem; color: var(--text-primary);">Daftar Pasangan Kategori & Kendaraan</h4>
+        
+        {#each selectedDriver.kendaraan_list as vk, index}
+          <div style="display: grid; grid-template-columns: 1.5fr 2.5fr 80px; gap: 20px; align-items: flex-end; margin-bottom: 12px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 0.75rem;">Kategori</label>
+              <select class="form-select" bind:value={vk.kategori} onchange={(e) => handleKategoriChange(index, 'edit', (e.target as HTMLSelectElement).value)}>
+                {#each listKategori as cat}
+                  <option value={cat}>{cat}</option>
+                {/each}
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 0.75rem;">Kendaraan</label>
+              <select class="form-select" bind:value={vk.kendaraan}>
+                {#each listKendaraan.filter(v => v.kategori === vk.kategori) as v}
+                  <option value={v.nama}>{v.nama}</option>
+                {/each}
+              </select>
+            </div>
+            <button class="btn btn-danger" type="button" style="height: 38px; padding: 0;" onclick={() => removeKendaraanRow(index, 'edit')}>Hapus</button>
+          </div>
+        {/each}
+
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);">Tambah Kendaraan</span>
+          <button class="btn btn-primary btn-sm" type="button" style="width: fit-content; background: #007bff; border-color: #007bff;" onclick={() => addKendaraanRow('edit')}>Tambah</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+        <button class="btn" type="submit" style="background: #10b981; color: white; border: none; padding: 10px 24px;">Simpan</button>
+        <button class="btn btn-danger" type="button" style="padding: 10px 24px;" onclick={() => handleDelete(selectedDriver.id)}>Hapus</button>
+        <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 {#if confirmDialog.open}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -227,14 +536,18 @@
 {/if}
 
 <style>
-  .badge-sim {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--primary);
-    background: var(--primary-glow);
-    padding: 3px 8px;
-    border-radius: 6px;
+  .page-container {
+    position: relative;
+    overflow: hidden;
   }
+
+  .page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
   .font-mono {
     font-family: monospace;
     font-size: 0.875rem;
@@ -246,13 +559,149 @@
     display: flex;
     gap: 6px;
   }
+
+  .avatar-cell {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .table-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .table-avatar-placeholder {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .badge-sim {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-glow);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
   .delete-action:hover {
     background: var(--danger-bg) !important;
     color: var(--danger) !important;
     border-color: var(--danger-border) !important;
   }
 
-  /* Custom Confirm Dialog Styles */
+  /* Slide-up panel in red boundary area (only main content) */
+  .slide-up-panel {
+    position: fixed;
+    top: var(--navbar-height);
+    bottom: 0;
+    right: 0;
+    left: var(--sidebar-width);
+    background: #f0f4f8;
+    z-index: 85;
+    padding: 28px 32px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), left var(--transition-normal);
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+
+  .slide-up-panel.open {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* Handle dynamic left offset syncing with sidebar animation */
+  :global(.main-content.collapsed) .slide-up-panel {
+    left: var(--sidebar-collapsed-width);
+  }
+
+  /* Header Card styling matching mockup */
+  .panel-header-card {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+    margin-bottom: 16px;
+    padding: 0;
+    transition: color var(--transition-fast);
+  }
+
+  .back-btn:hover {
+    color: var(--primary-light);
+  }
+
+  .panel-header-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--primary-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-text-box h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .header-text-box p {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin: 2px 0 0 0;
+  }
+
+  .form-container-card {
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .btn-sm {
+    padding: 6px 16px !important;
+    font-size: 0.8125rem !important;
+    height: auto !important;
+  }
+
+  /* Confirm Dialog Styles */
   .confirm-backdrop {
     position: fixed;
     top: 0;
@@ -327,23 +776,7 @@
     background: #dc2626 !important;
   }
 
-  .btn-sm {
-    padding: 6px 16px !important;
-    font-size: 0.8125rem !important;
-    height: auto !important;
-  }
-
-  @keyframes confirmScaleIn {
-    from {
-      transform: scale(0.95);
-      opacity: 0;
-    }
-    to {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-  /* Custom Toast Notification Styles */
+  /* Toast Notification Styles */
   .toast-notification {
     position: fixed;
     top: 24px;
@@ -385,6 +818,12 @@
     to {
       transform: translateY(0);
       opacity: 1;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .slide-up-panel {
+      padding: 16px;
     }
   }
 </style>
