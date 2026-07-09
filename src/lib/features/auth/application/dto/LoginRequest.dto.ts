@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 export const LoginRequestSchema = z.object({
-  nipnik: z.string().min(3, { message: "NIP / NIK minimal 3 karakter" }),
-  password: z.string().min(6, { message: "Password minimal 6 karakter" }),
+  username: z.string().min(1, { message: "Username wajib diisi" }),
+  password: z.string().min(1, { message: "Password wajib diisi" }),
+  captcha_id: z.string().min(1, { message: "Captcha ID wajib diisi" }),
+  captcha_answer: z.string().min(1, { message: "Jawaban captcha wajib diisi" }),
 });
 
 export type LoginRequestDto = z.infer<typeof LoginRequestSchema>;

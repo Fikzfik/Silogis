@@ -65,7 +65,7 @@
     
     // Basic validation
     if (!nipnik) {
-      nipnikError = "NIP / NIK wajib diisi";
+      nipnikError = "Username / NIP / NIK wajib diisi";
       return;
     }
     if (!password) {
@@ -80,7 +80,12 @@
     authStore.setLoading(true);
     
     const loginUseCase = container.getLoginUseCase();
-    const result = await loginUseCase.execute({ nipnik, password });
+    const result = await loginUseCase.execute({
+      username: nipnik,
+      password,
+      captcha_id: captchaSessionId,
+      captcha_answer: captchaInput
+    });
     
     if (result.isSuccess) {
       authStore.setUser(result.value);
@@ -89,6 +94,7 @@
     } else {
       submitError = result.error;
       authStore.setError(result.error);
+      fetchCaptcha(); // Refresh captcha on failure
     }
   }
 </script>
@@ -105,12 +111,12 @@
   <p class="welcome-subtitle">Sign in to your account</p>
 
   <!-- ERROR ALERT -->
-  {#if submitError || nipnikError || passwordError || captchaInputError || captchaError}
+  {#if submitError || nipnikError || passwordError || captchaInputError}
     <div class="alert alert-error">
       <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <span>{submitError || nipnikError || passwordError || captchaInputError || captchaError}</span>
+      <span>{submitError || nipnikError || passwordError || captchaInputError}</span>
     </div>
   {/if}
 
@@ -181,11 +187,13 @@
       <label for="captcha" class="input-label">Captcha Verification</label>
       <div class="captcha-row">
         <!-- Captcha Image Box -->
-        <div class="captcha-image-box">
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="captcha-image-box" onclick={fetchCaptcha} style="cursor: pointer;" title="Klik untuk refresh captcha">
           {#if captchaLoading}
             <div class="spinner-sm"></div>
-          {:else if captchaUrl}
-            <img src={captchaUrl} alt="Captcha" />
+          {:else}
+            <img src={captchaUrl || "https://placehold.co/180x42/e2e8f0/0f172a?text=Klik+Refresh"} alt="Captcha" />
           {/if}
         </div>
         <!-- Captcha Input Container -->
@@ -201,6 +209,9 @@
           />
         </div>
       </div>
+      {#if captchaError}
+        <span class="captcha-error-text" style="font-size: 0.72rem; color: #ef4444; margin-top: 4px;">{captchaError}</span>
+      {/if}
     </div>
 
     <!-- Submit Button -->
