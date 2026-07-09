@@ -1,0 +1,24 @@
+/**
+ * Base ValueObject class for Domain Driven Design.
+ * Value objects are defined by their attributes and are immutable.
+ */
+export abstract class ValueObject<T extends Record<string, any>> {
+  public readonly props: T;
+
+  protected constructor(props: T) {
+    this.props = Object.freeze(props);
+  }
+
+  /**
+   * Compare structural equality.
+   */
+  public equals(vo?: ValueObject<T>): boolean {
+    if (vo === null || vo === undefined) {
+      return false;
+    }
+    if (vo.props === undefined) {
+      return false;
+    }
+    return JSON.stringify(this.props) === JSON.stringify(vo.props);
+  }
+}
