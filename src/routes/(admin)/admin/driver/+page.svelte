@@ -1,5 +1,6 @@
 <script lang="ts">
   import Badge from '$lib/shared/presentation/components/ui/Badge.svelte';
+  import { slide } from 'svelte/transition';
 
   interface DriverVehicleRelation {
     kategori: string;
@@ -74,6 +75,11 @@
     { kategori: 'Mobil', nama: 'Elf Long Executive (L 5678 CD)' },
     { kategori: 'Minibus', nama: 'Toyota Hiace Plat Merah (L 7568 AP)' }
   ];
+
+  let expandedDrivers = $state<Record<string, boolean>>({});
+  function toggleExpand(driverId: string) {
+    expandedDrivers[driverId] = !expandedDrivers[driverId];
+  }
 
   // Toast notification state
   let toast = $state({
@@ -274,19 +280,30 @@
                       <span class="tag-value" title={driver.kendaraan_list[0].kendaraan}>{driver.kendaraan_list[0].kendaraan}</span>
                     </div>
                     
-                    <!-- Show +X more if there are multiple -->
+                    <!-- Show expandable dropdown list if there are multiple -->
                     {#if driver.kendaraan_list.length > 1}
-                      <div class="more-vehicles-tooltip">
-                        <span class="more-badge">+{driver.kendaraan_list.length - 1} lainnya</span>
-                        <div class="tooltip-content">
+                      <button 
+                        type="button" 
+                        class="expand-vehicles-btn" 
+                        onclick={() => toggleExpand(driver.id)}
+                        aria-label="Tampilkan kendaraan lainnya"
+                      >
+                        {expandedDrivers[driver.id] ? 'Sembunyikan' : `+${driver.kendaraan_list.length - 1} lainnya`}
+                        <svg class="chevron-svg" class:rotated={expandedDrivers[driver.id]} width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                      </button>
+
+                      {#if expandedDrivers[driver.id]}
+                        <div class="expanded-list" transition:slide={{ duration: 200 }}>
                           {#each driver.kendaraan_list.slice(1) as vk}
-                            <div class="tooltip-item">
-                              <span class="tooltip-cat">{vk.kategori}</span>
-                              <span class="tooltip-val">{vk.kendaraan}</span>
+                            <div class="vehicle-tag expanded-tag">
+                              <span class="tag-category">{vk.kategori}</span>
+                              <span class="tag-value" title={vk.kendaraan}>{vk.kendaraan}</span>
                             </div>
                           {/each}
                         </div>
-                      </div>
+                      {/if}
                     {/if}
                   {:else}
                     <span style="color: var(--text-muted); font-size: 0.8125rem;">Belum ada kendaraan</span>
@@ -837,13 +854,14 @@
     }
   }
 
-  /* Vehicles Cell & Tooltips Styling */
+  /* Vehicles Cell Collapsible Layout */
   .vehicles-cell {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
     max-width: 320px;
+    box-sizing: border-box;
   }
 
   .vehicle-tag {
@@ -857,6 +875,7 @@
     color: #334155;
     font-weight: 500;
     line-height: 1.2;
+    width: fit-content;
   }
 
   .tag-category {
@@ -873,18 +892,16 @@
 
   .tag-value {
     color: #475569;
-    max-width: 140px;
+    max-width: 200px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .more-vehicles-tooltip {
-    position: relative;
-    display: inline-block;
-  }
-
-  .more-badge {
+  .expand-vehicles-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     background: #e0f2fe;
     border: 1px solid #bae6fd;
     color: #0369a1;
@@ -893,79 +910,47 @@
     padding: 3px 8px;
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
+    outline: none;
+    margin-top: 2px;
   }
 
-  .more-badge:hover {
+  .expand-vehicles-btn:hover {
     background: #bae6fd;
     color: #025a87;
   }
 
-  .tooltip-content {
-    visibility: hidden;
-    opacity: 0;
-    position: absolute;
-    bottom: 125%;
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background-color: #0f172a;
-    border-radius: 10px;
-    padding: 10px 12px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    z-index: 150;
-    width: max-content;
-    max-width: 280px;
+  .chevron-svg {
+    transition: transform 0.2s ease;
+  }
+
+  .chevron-svg.rotated {
+    transform: rotate(180deg);
+  }
+
+  .expanded-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    pointer-events: none;
-  }
-
-  .tooltip-content::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border-width: 6px;
-    border-style: solid;
-    border-color: #0f172a transparent transparent transparent;
-  }
-
-  .more-vehicles-tooltip:hover .tooltip-content {
-    visibility: visible;
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .tooltip-item {
-    display: flex;
-    align-items: center;
     gap: 6px;
-    font-size: 0.725rem;
-    color: #cbd5e1;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 6px;
+    width: 100%;
+    margin-top: 4px;
   }
 
-  .tooltip-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+  .expanded-tag {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    animation: slideDownIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .tooltip-cat {
-    font-weight: 700;
-    color: #38bdf8;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    background: rgba(56, 189, 248, 0.15);
-    padding: 1px 4px;
-    border-radius: 4px;
-  }
-
-  .tooltip-val {
-    color: #e2e8f0;
+  @keyframes slideDownIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @media (max-width: 800px) {
