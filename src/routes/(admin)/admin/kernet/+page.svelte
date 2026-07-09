@@ -243,16 +243,26 @@
           <input class="form-input" id="add-nama" type="text" bind:value={newKernet.nama_kernet} placeholder="Contoh: Agung susilo" required />
         </div>
 
-        <div class="form-group">
+        <div class="form-group photo-upload-group">
           <label class="form-label">Foto</label>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <input type="file" id="file-photo-new" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'new')} />
-            <button class="btn btn-outline btn-sm" type="button" onclick={() => triggerFileInput('new')}>Choose File</button>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">*max file 2 MB</span>
+          <div class="main-photo-uploader" onclick={() => triggerFileInput('new')}>
             {#if newKernet.photo}
-              <img src={newKernet.photo} alt="Preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);" />
+              <img src={newKernet.photo} alt="Preview" class="uploaded-main-image" />
+              <button class="remove-photo-badge" onclick={(e) => { e.stopPropagation(); newKernet.photo = ''; }} type="button">×</button>
+            {:else}
+              <div class="uploader-placeholder">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#004b87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 16l-4-4-4 4"/>
+                  <line x1="12" y1="12" x2="12" y2="21"/>
+                  <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                  <polyline points="16 16 12 12 8 16"/>
+                </svg>
+                <span class="placeholder-text">Klik untuk **mengunggah foto**</span>
+                <span class="placeholder-sub">Maksimal 2 MB (JPG, PNG)</span>
+              </div>
             {/if}
           </div>
+          <input type="file" id="file-photo-new" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'new')} />
         </div>
 
         <div class="form-group">
@@ -305,16 +315,26 @@
           <input class="form-input" id="edit-nama" type="text" bind:value={selectedKernet.nama_kernet} required />
         </div>
 
-        <div class="form-group">
+        <div class="form-group photo-upload-group">
           <label class="form-label">Foto</label>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <input type="file" id="file-photo-edit" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'edit')} />
-            <button class="btn btn-outline btn-sm" type="button" onclick={() => triggerFileInput('edit')}>Choose File</button>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">*max file 2 MB</span>
+          <div class="main-photo-uploader" onclick={() => triggerFileInput('edit')}>
             {#if selectedKernet.photo}
-              <img src={selectedKernet.photo} alt="Preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);" />
+              <img src={selectedKernet.photo} alt="Preview" class="uploaded-main-image" />
+              <button class="remove-photo-badge" onclick={(e) => { e.stopPropagation(); selectedKernet.photo = ''; }} type="button">×</button>
+            {:else}
+              <div class="uploader-placeholder">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#004b87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 16l-4-4-4 4"/>
+                  <line x1="12" y1="12" x2="12" y2="21"/>
+                  <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                  <polyline points="16 16 12 12 8 16"/>
+                </svg>
+                <span class="placeholder-text">Klik untuk **mengunggah foto**</span>
+                <span class="placeholder-sub">Maksimal 2 MB (JPG, PNG)</span>
+              </div>
             {/if}
           </div>
+          <input type="file" id="file-photo-edit" style="display: none;" accept="image/*" onchange={(e) => handleFileChange(e, 'edit')} />
         </div>
 
         <div class="form-group">
@@ -659,6 +679,88 @@
     margin-top: 24px;
     border-top: 1px solid var(--border-color);
     padding-top: 16px;
+  }
+
+  /* Custom photo uploader styles to match kendaraan */
+  .photo-upload-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .main-photo-uploader {
+    position: relative;
+    width: 100%;
+    height: 140px; /* slightly shorter than kendaraan to fit forms */
+    border-radius: 12px;
+    border: 2px dashed #cbd5e1;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color var(--transition-fast, 0.2s), background var(--transition-fast, 0.2s);
+    box-sizing: border-box;
+  }
+
+  .main-photo-uploader:hover {
+    border-color: #004b87;
+    background: #f8fafc;
+  }
+
+  .uploaded-main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .uploader-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .placeholder-text {
+    font-size: 0.8rem;
+    color: #475569;
+  }
+
+  .placeholder-text :global(strong) {
+    color: #004b87;
+  }
+
+  .placeholder-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+
+  .remove-photo-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.75);
+    color: #ffffff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background var(--transition-fast, 0.2s);
+    z-index: 5;
+  }
+
+  .remove-photo-badge:hover {
+    background: rgba(239, 68, 68, 0.9);
   }
 
   @media (max-width: 800px) {

@@ -279,6 +279,16 @@
     width: var(--sidebar-collapsed-width);
   }
 
+  .sidebar.collapsed .sidebar-nav {
+    padding: 8px 6px;
+  }
+
+  .sidebar.collapsed .nav-item {
+    padding: 10px 0;
+    justify-content: center;
+    gap: 0;
+  }
+
   /* Logo */
   .sidebar-logo {
     display: flex;
