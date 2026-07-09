@@ -206,7 +206,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
 
   .logo-img {
@@ -245,7 +245,7 @@
     text-align: center;
   }
 
-  /* Horizontal Form Layout */
+  /* Horizontal Form Layout using CSS Grid */
   .login-form-horizontal {
     width: 100%;
     display: flex;
@@ -254,17 +254,15 @@
   }
 
   .form-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 2.2fr 2.2fr 1fr 1fr;
+    gap: 12px;
     align-items: center;
     width: 100%;
   }
 
   .input-container {
     position: relative;
-    flex: 1.2;
-    min-width: 150px;
     display: flex;
     align-items: center;
     border: 1px solid #cbd5e1;
@@ -285,6 +283,7 @@
     left: 12px;
     color: #94a3b8;
     font-size: 0.9rem;
+    pointer-events: none;
   }
 
   .form-input-field {
@@ -301,9 +300,7 @@
   }
 
   .submit-btn-sso {
-    flex: 0.7;
     height: 42px;
-    min-width: 80px;
     border: none;
     border-radius: 6px;
     background: linear-gradient(135deg, #38bdf8, #0ea5e9);
@@ -323,38 +320,38 @@
   }
 
   .forgot-btn-sso {
-    flex: 0.7;
     height: 42px;
-    min-width: 90px;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
-    background: linear-gradient(135deg, #0284c7, #0369a1);
-    color: #ffffff;
+    background: #ffffff;
+    color: #475569;
     font-weight: 700;
     font-size: 0.9rem;
     text-decoration: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2);
-    transition: opacity 0.2s;
+    box-sizing: border-box;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   }
 
   .forgot-btn-sso:hover {
-    opacity: 0.95;
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
   }
 
   /* Captcha Row */
   .captcha-row {
-    display: flex;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 150px 42px 1fr;
+    gap: 12px;
     align-items: center;
     width: 100%;
-    margin-top: 4px;
     box-sizing: border-box;
   }
 
   .captcha-image-box {
-    width: 150px;
     height: 42px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -393,7 +390,7 @@
   }
 
   .captcha-input-container {
-    flex: 2.2;
+    width: 100%;
   }
 
   .captcha-input-field {
@@ -480,21 +477,13 @@
     100% { transform: rotate(360deg); }
   }
 
-  @media (max-width: 500px) {
+  @media (max-width: 600px) {
     .form-row {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .input-container, .submit-btn-sso, .forgot-btn-sso {
-      width: 100%;
-      flex: none;
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
     .captcha-row {
-      flex-wrap: wrap;
-    }
-    .captcha-input-container {
-      width: 100%;
-      flex: none;
+      grid-template-columns: 1fr 42px 1fr;
     }
   }
 </style>
