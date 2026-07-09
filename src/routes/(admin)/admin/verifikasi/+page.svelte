@@ -73,6 +73,34 @@
       default:          return 'default';
     }
   }
+
+  // Table limit and search states
+  let pageSize = $state(10);
+  let searchQuery = $state('');
+
+  let filteredBookings = $derived(
+    bookings.filter(booking => {
+      const query = searchQuery.toLowerCase();
+      return (
+        booking.kode_booking.toLowerCase().includes(query) ||
+        booking.user_nama.toLowerCase().includes(query) ||
+        booking.user_divisi.toLowerCase().includes(query) ||
+        booking.tujuan.toLowerCase().includes(query) ||
+        booking.keperluan.toLowerCase().includes(query) ||
+        booking.status.toLowerCase().includes(query) ||
+        (booking.driver_nama && booking.driver_nama.toLowerCase().includes(query)) ||
+        (booking.kendaraan && (
+          booking.kendaraan.merk.toLowerCase().includes(query) || 
+          booking.kendaraan.tipe.toLowerCase().includes(query) ||
+          booking.kendaraan.nopol.toLowerCase().includes(query)
+        ))
+      );
+    })
+  );
+
+  let paginatedBookings = $derived(
+    filteredBookings.slice(0, pageSize)
+  );
 </script>
 
 <div class="page-container fade-in">
@@ -82,6 +110,35 @@
   </div>
 
   <div class="card">
+    <div class="table-filter-bar">
+      <div class="entries-control">
+        <span>Show</span>
+        <select bind:value={pageSize} class="entries-select">
+          <option value={10}>10</option>
+          <option value={25}>25</option>
+          <option value={50}>50</option>
+          <option value={100}>100</option>
+        </select>
+        <span>entries</span>
+      </div>
+      <div class="search-control">
+        <div class="search-input-wrapper">
+          <input
+            type="text"
+            bind:value={searchQuery}
+            placeholder="Search..."
+            class="search-input"
+          />
+          <span class="search-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
     <div class="table-wrapper">
       <table>
         <thead>
@@ -97,7 +154,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each bookings as booking}
+          {#each paginatedBookings as booking}
             <tr>
               <td class="font-mono text-bold">{booking.kode_booking}</td>
               <td>
@@ -283,5 +340,83 @@
     justify-content: flex-end;
     gap: 8px;
     margin-top: 20px;
+  }
+
+  /* Table Filter and Search Bar styles */
+  .table-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .table-filter-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .entries-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: #64748b;
+  }
+
+  .entries-select {
+    padding: 6px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #ffffff;
+    outline: none;
+    font-size: 0.875rem;
+    color: #1e293b;
+    transition: border-color 0.2s;
+  }
+
+  .entries-select:focus {
+    border-color: #004b87;
+  }
+
+  .search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 260px;
+  }
+
+  @media (max-width: 600px) {
+    .search-input-wrapper {
+      width: 100%;
+    }
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 8px 36px 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.875rem;
+    color: #1e293b;
+    transition: all 0.2s;
+    background-color: #ffffff;
+  }
+
+  .search-input:focus {
+    border-color: #004b87;
+    box-shadow: 0 0 0 3px rgba(0, 75, 135, 0.1);
+  }
+
+  .search-icon {
+    position: absolute;
+    right: 12px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
   }
 </style>
