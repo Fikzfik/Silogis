@@ -51,6 +51,8 @@ export interface Trayek {
   lembur_bus_besar?: string;
   kernet_bus_kecil?: string;
   kernet_bus_kecil_lembur?: string;
+  kernet_bus_besar?: string;
+  kernet_bus_besar_lembur?: string;
 }
 
 // ---- Wilayah ----

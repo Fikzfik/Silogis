@@ -101,7 +101,9 @@ export const mockTrayek: Trayek[] = [
     harga_bus_besar: '850000',
     lembur_bus_besar: '175000',
     kernet_bus_kecil: '150000',
-    kernet_bus_kecil_lembur: '25000'
+    kernet_bus_kecil_lembur: '25000',
+    kernet_bus_besar: '200000',
+    kernet_bus_besar_lembur: '30000'
   },
   {
     id: 't2',
@@ -115,7 +117,9 @@ export const mockTrayek: Trayek[] = [
     harga_bus_besar: '200000',
     lembur_bus_besar: '100000',
     kernet_bus_kecil: '75000',
-    kernet_bus_kecil_lembur: '37500'
+    kernet_bus_kecil_lembur: '37500',
+    kernet_bus_besar: '100000',
+    kernet_bus_besar_lembur: '15000'
   },
   {
     id: 't3',
@@ -129,7 +133,9 @@ export const mockTrayek: Trayek[] = [
     harga_bus_besar: '250000',
     lembur_bus_besar: '125000',
     kernet_bus_kecil: '75000',
-    kernet_bus_kecil_lembur: '37500'
+    kernet_bus_kecil_lembur: '37500',
+    kernet_bus_besar: '125000',
+    kernet_bus_besar_lembur: '20000'
   },
   {
     id: 't4',
@@ -143,7 +149,9 @@ export const mockTrayek: Trayek[] = [
     harga_bus_besar: '400000',
     lembur_bus_besar: '200000',
     kernet_bus_kecil: '150000',
-    kernet_bus_kecil_lembur: '75000'
+    kernet_bus_kecil_lembur: '75000',
+    kernet_bus_besar: '225000',
+    kernet_bus_besar_lembur: '35000'
   },
   {
     id: 't5',
@@ -157,7 +165,9 @@ export const mockTrayek: Trayek[] = [
     harga_bus_besar: '500000',
     lembur_bus_besar: '250000',
     kernet_bus_kecil: '225000',
-    kernet_bus_kecil_lembur: '112500'
+    kernet_bus_kecil_lembur: '112500',
+    kernet_bus_besar: '275000',
+    kernet_bus_besar_lembur: '40000'
   },
   {
     id: 't6',
@@ -171,7 +181,9 @@ export const mockTrayek: Trayek[] = [
     harga_bus_besar: '300000',
     lembur_bus_besar: '150000',
     kernet_bus_kecil: '125000',
-    kernet_bus_kecil_lembur: '37500'
+    kernet_bus_kecil_lembur: '37500',
+    kernet_bus_besar: '150000',
+    kernet_bus_besar_lembur: '25000'
   }
 ];
 

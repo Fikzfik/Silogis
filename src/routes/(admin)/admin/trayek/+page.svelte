@@ -16,7 +16,9 @@
     harga_bus_besar: '',
     lembur_bus_besar: '',
     kernet_bus_kecil: '',
-    kernet_bus_kecil_lembur: ''
+    kernet_bus_kecil_lembur: '',
+    kernet_bus_besar: '',
+    kernet_bus_besar_lembur: ''
   });
 
   let selectedRoute: Trayek = $state({
@@ -31,7 +33,9 @@
     harga_bus_besar: '',
     lembur_bus_besar: '',
     kernet_bus_kecil: '',
-    kernet_bus_kecil_lembur: ''
+    kernet_bus_kecil_lembur: '',
+    kernet_bus_besar: '',
+    kernet_bus_besar_lembur: ''
   });
 
   // Toast notification state
@@ -93,7 +97,9 @@
       harga_bus_besar: '',
       lembur_bus_besar: '',
       kernet_bus_kecil: '',
-      kernet_bus_kecil_lembur: ''
+      kernet_bus_kecil_lembur: '',
+      kernet_bus_besar: '',
+      kernet_bus_besar_lembur: ''
     };
     showToast("Trayek baru berhasil ditambahkan!");
   }
@@ -156,6 +162,8 @@
             <th>Tarif Lembur Bus Besar</th>
             <th>Tarif Harga Kernet Bus Kecil/Medium</th>
             <th>Tarif Lembur Kernet Bus Kecil/Medium</th>
+            <th>Tarif Harga Kernet Bus Besar</th>
+            <th>Tarif Lembur Kernet Bus Besar</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -174,6 +182,8 @@
               <td>{route.lembur_bus_besar ? `Rp ${Number(route.lembur_bus_besar).toLocaleString('id-ID')}` : '-'}</td>
               <td>{route.kernet_bus_kecil ? `Rp ${Number(route.kernet_bus_kecil).toLocaleString('id-ID')}` : '-'}</td>
               <td>{route.kernet_bus_kecil_lembur ? `Rp ${Number(route.kernet_bus_kecil_lembur).toLocaleString('id-ID')}` : '-'}</td>
+              <td>{route.kernet_bus_besar ? `Rp ${Number(route.kernet_bus_besar).toLocaleString('id-ID')}` : '-'}</td>
+              <td>{route.kernet_bus_besar_lembur ? `Rp ${Number(route.kernet_bus_besar_lembur).toLocaleString('id-ID')}` : '-'}</td>
               <td>
                 <div class="action-buttons">
                   <button class="btn-icon edit-action" onclick={() => openEditPanel(route)} title="Edit">
@@ -280,6 +290,17 @@
         </div>
       </div>
 
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="add-hkb">Tarif Harga Kernet Bus Besar</label>
+          <input class="form-input" id="add-hkb" type="text" bind:value={newRoute.kernet_bus_besar} placeholder="Contoh: 200000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-lkb">Tarif Lembur Kernet Bus Besar</label>
+          <input class="form-input" id="add-lkb" type="text" bind:value={newRoute.kernet_bus_besar_lembur} placeholder="Contoh: 30000" />
+        </div>
+      </div>
+
       <div class="panel-actions-wrapper" style="margin-top: 32px;">
         <button class="btn btn-outline" type="button" onclick={() => activePanel = 'list'}>Batal</button>
         <button class="btn btn-primary" type="submit">Simpan Trayek</button>
@@ -370,6 +391,17 @@
         <div class="form-group">
           <label class="form-label" for="edit-lkk">Tarif Lembur Kernet Bus Kecil/Medium</label>
           <input class="form-input" id="edit-lkk" type="text" bind:value={selectedRoute.kernet_bus_kecil_lembur} />
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-hkb">Tarif Harga Kernet Bus Besar</label>
+          <input class="form-input" id="edit-hkb" type="text" bind:value={selectedRoute.kernet_bus_besar} />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-lkb">Tarif Lembur Kernet Bus Besar</label>
+          <input class="form-input" id="edit-lkb" type="text" bind:value={selectedRoute.kernet_bus_besar_lembur} />
         </div>
       </div>
 
