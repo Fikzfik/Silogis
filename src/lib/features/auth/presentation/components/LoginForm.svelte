@@ -184,7 +184,8 @@
     <!-- Captcha Section -->
     <div class="input-group captcha-group">
       <label for="captcha" class="input-label">Captcha Verification</label>
-      <div class="captcha-visual-row">
+      <div class="captcha-row">
+        <!-- Captcha Image Box -->
         <div class="captcha-image-box">
           {#if captchaLoading}
             <div class="spinner-sm"></div>
@@ -192,22 +193,24 @@
             <img src={captchaUrl} alt="Captcha" />
           {/if}
         </div>
+        <!-- Refresh Button -->
         <button type="button" class="refresh-btn-sso" onclick={fetchCaptcha} title="Refresh Captcha">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
         </button>
-      </div>
-      <div class="input-container captcha-input-container">
-        <span class="input-icon">🔢</span>
-        <input
-          id="captcha"
-          type="text"
-          placeholder="Inputkan hasil captcha (penjumlahan)"
-          bind:value={captchaInput}
-          class="form-input-field captcha-input"
-          required
-        />
+        <!-- Captcha Input Container -->
+        <div class="input-container captcha-input-container">
+          <span class="input-icon">🔢</span>
+          <input
+            id="captcha"
+            type="text"
+            placeholder="Hasil captcha"
+            bind:value={captchaInput}
+            class="form-input-field captcha-input"
+            required
+          />
+        </div>
       </div>
     </div>
 
@@ -415,16 +418,17 @@
     opacity: 0.7;
   }
 
-  /* Captcha visual grid */
-  .captcha-visual-row {
-    display: flex;
+  /* Captcha visual row */
+  .captcha-row {
+    display: grid;
+    grid-template-columns: 140px 38px 1fr;
     gap: 8px;
+    align-items: center;
     width: 100%;
-    margin-bottom: 6px;
+    box-sizing: border-box;
   }
 
   .captcha-image-box {
-    flex: 1;
     height: 38px;
     border: 1px solid rgba(203, 213, 225, 0.8);
     border-radius: 8px;
@@ -468,7 +472,7 @@
   }
 
   .captcha-input {
-    padding-left: 34px;
+    padding-left: 32px;
   }
 
   /* Submit Button */

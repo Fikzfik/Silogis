@@ -144,7 +144,7 @@
     position: relative;
     z-index: 10;
     width: 100%;
-    max-width: 380px; /* Reduced from 400px to make it even more compact */
+    max-width: 450px; /* Increased to make it wider and less boxy */
   }
 
   @media (max-width: 900px) {
@@ -156,7 +156,7 @@
       padding: 24px;
     }
     .form-wrapper {
-      max-width: 360px;
+      max-width: 400px;
     }
   }
 </style>
