@@ -188,12 +188,6 @@
             <img src={captchaUrl} alt="Captcha" />
           {/if}
         </div>
-        <!-- Refresh Button -->
-        <button type="button" class="refresh-btn-sso" onclick={fetchCaptcha} title="Refresh Captcha">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-          </svg>
-        </button>
         <!-- Captcha Input Container -->
         <div class="input-container captcha-input-container">
           <span class="input-icon">🔢</span>
@@ -416,7 +410,7 @@
   /* Captcha visual row */
   .captcha-row {
     display: grid;
-    grid-template-columns: 140px 38px 1fr;
+    grid-template-columns: 140px 1fr;
     gap: 8px;
     align-items: center;
     width: 100%;
@@ -441,26 +435,6 @@
     object-fit: contain;
   }
 
-  .refresh-btn-sso {
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(203, 213, 225, 0.8);
-    border-radius: 8px;
-    background: #ffffff;
-    cursor: pointer;
-    color: #64748b;
-    box-sizing: border-box;
-    transition: all 0.2s;
-  }
-
-  .refresh-btn-sso:hover {
-    background-color: #f1f5f9;
-    color: #0ea5e9;
-    border-color: #0ea5e9;
-  }
 
   .captcha-input-container {
     height: 38px;
