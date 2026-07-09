@@ -30,12 +30,7 @@
       if (res.ok) {
         const body = await res.json();
         if (body && body.data) {
-          if (body.data.url.includes("upstream.example.com") || body.data.url.includes("example.com")) {
-            // Load visual placeholder for mockup
-            captchaUrl = "https://placehold.co/180x42/e2e8f0/0f172a?text=UNAIR+99";
-          } else {
-            captchaUrl = body.data.url;
-          }
+          captchaUrl = body.data.url;
           captchaSessionId = body.data.session_id;
         } else {
           captchaError = "Format response salah";
